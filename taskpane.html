@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bolo-version="2.1">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Bolo Punjabi</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="bridge.js"></script>
+<script src="bridge.js?v=2.1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Gurmukhi&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap" />
@@ -305,6 +305,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <li>Check names, numbers and English words afterwards.</li>
       <li><kbd>Ctrl</kbd>+<kbd>M</kbd> starts or stops while this panel is focused.</li>
     </ul>
+    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v2.1</p>
   </details>
 </div>
 
@@ -908,26 +909,32 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
 
   // ================= vocabulary (Mahan Kosh + my words) =================
   // Headwords and frequent words from Bhai Kahan Singh Nabha's Mahan Kosh, most common first
-  // (mahan-kosh-words.js, loaded after the panel opens so it starts quickly).
-  let PA_WORDS = [], rank = new Map(), byLen = new Map();
+  // (mahan-kosh-words.js), plus modern everyday words (punjabi-common-words.js) so spellings like
+  // ਗਿਆ or ਸੁਣਿਆ aren't flagged. Both load after the panel opens so it starts quickly.
+  const VERSION = document.documentElement.dataset.boloVersion || '';
+  let PA_WORDS = [], rank = new Map(), byLen = new Map(), MK_COUNT = 0, MODERN_NEW = 0;
   const WORD_RE = /[ਁ-ੵ]+|[\p{L}\p{M}]+/gu;
   const isGur = (w) => /^[ਁ-ੵ]+$/.test(w);
 
   function loadVocab() {
     if (loadVocab.p) return loadVocab.p;
-    loadVocab.p = new Promise((done) => {
+    const load = (file) => new Promise((ok) => {
       const s = document.createElement('script');
-      s.src = 'mahan-kosh-words.js';
-      s.onload = () => {
-        PA_WORDS = (window.BOLO_VOCAB_PA || '').split(' ').filter(Boolean);
-        rank = new Map(PA_WORDS.map((w, i) => [w, i]));
-        byLen = new Map();
-        PA_WORDS.forEach((w) => { const n = [...w].length; if (!byLen.has(n)) byLen.set(n, []); byLen.get(n).push(w); });
-        delete window.BOLO_VOCAB_PA;
-        updateVocabStat(); done(true);
-      };
-      s.onerror = () => { updateVocabStat(true); done(false); };
+      s.src = file + '?v=' + encodeURIComponent(VERSION);
+      s.onload = () => ok(true); s.onerror = () => ok(false);
       document.head.appendChild(s);
+    });
+    loadVocab.p = Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js')]).then(([mkOk]) => {
+      const mk = (window.BOLO_VOCAB_PA || '').split(' ').filter(Boolean);
+      const modern = (window.BOLO_VOCAB_PA_MODERN || '').split(' ').filter(Boolean);
+      // Modern words first, so suggestions prefer modern spellings.
+      PA_WORDS = [...new Set([...modern, ...mk])];
+      MK_COUNT = mk.length; MODERN_NEW = PA_WORDS.length - mk.length;
+      rank = new Map(PA_WORDS.map((w, i) => [w, i]));
+      byLen = new Map();
+      PA_WORDS.forEach((w) => { const n = [...w].length; if (!byLen.has(n)) byLen.set(n, []); byLen.get(n).push(w); });
+      delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN;
+      updateVocabStat(!mkOk); return mkOk;
     });
     return loadVocab.p;
   }
@@ -1015,7 +1022,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     const n = myWords().length;
     $('myCount').textContent = n;
     $('vocabStat').textContent = lang === 'pa'
-      ? (PA_WORDS.length ? `${PA_WORDS.length.toLocaleString()} Mahan Kosh words + ${n} of yours`
+      ? (PA_WORDS.length ? `${MK_COUNT.toLocaleString()} Mahan Kosh + ${MODERN_NEW.toLocaleString()} modern words + ${n} of yours`
         : failed ? `Mahan Kosh list didn't load · ${n} of your words` : 'Loading Mahan Kosh words…')
       : `${n} of your words for ${L().name}`;
     $('checkBtn').disabled = !hasVocab();
