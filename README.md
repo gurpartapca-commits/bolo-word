@@ -11,16 +11,16 @@ Spelling is checked against Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words), 
 
 Every change is tested automatically before anyone sees it:
 
-1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 52 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
+1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 54 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
 2. If a check fails, the pull request shows a red ✕ and the live site stays as it is.
-3. When the checks pass and the pull request is merged, GitHub publishes the site. Every page is stamped with its version and the commit (for example `2.6+f03b67a`), so browsers and Word fetch the new files instead of old copies, and the web page shows a "new version ready" notice.
+3. When the checks pass and the pull request is merged, GitHub publishes the site. Every page is stamped with its version and the commit (for example `2.8+abc1234`), so browsers and Word fetch the new files instead of old copies, and the web page shows a "new version ready" notice.
 4. The first time a version goes out, it's recorded under **Releases**, so any earlier version can be brought back.
 
 One-time setting: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 ## Changing the version
 
-The version lives in `package.json` (`2.6.0` is shown as **2.6**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
+The version lives in `package.json` (`2.8.0` is shown as **2.8**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
 
 ## Files
 

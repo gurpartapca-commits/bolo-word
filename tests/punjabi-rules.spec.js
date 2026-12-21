@@ -132,3 +132,33 @@ for (const where of ['web page', 'Word panel']) {
     await expect(page.locator('#unknownList .w')).toHaveText(['ਕਿਉ']);
   });
 }
+
+test('web page: a dropped tone letter is put back while dictating (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ), and can be switched off', async ({ page, context }) => {
+  await context.grantPermissions(['microphone']);
+  await page.addInitScript(FAKE_SPEECH);
+  await offline(page);
+  await page.goto('index.html');
+  await expect(page.locator('#vocabStat')).toContainText('76,237');
+  await expect(page.locator('#tonefix')).toBeChecked();
+  await setText(page, '#transcript', '');
+  await page.click('#mic');
+  await page.evaluate(() => __say('ਹੰਜੂਆਂ ਦਾ ਦਰਮ'));
+  await expect(page.locator('#transcript')).toHaveValue(/ਹੰਝੂਆਂ ਦਾ ਧਰਮ/);
+  await page.click('#mic');
+
+  await page.locator('#tonefix').uncheck({ force: true });
+  await setText(page, '#transcript', '');
+  await page.click('#mic');
+  await page.evaluate(() => __say('ਹੰਜੂਆਂ'));
+  await expect(page.locator('#transcript')).toHaveValue(/ਹੰਜੂਆਂ/);
+});
+
+test('Word panel: the spelling check offers the tone-letter spelling first', async ({ page }) => {
+  await offline(page, fakeOffice({ platform: 'OfficeOnline' }));
+  await page.goto('taskpane.html');
+  await expect(page.locator('#vocabStat')).toContainText('76,237');
+  await page.evaluate(() => { __doc.text = 'ਹੰਜੂਆਂ'; });
+  await page.click('#checkBtn');
+  await expect(page.locator('#unknownList .w')).toHaveText(['ਹੰਜੂਆਂ']);
+  expect((await page.locator('#unknownList li .chip:not(.small)').allTextContents())[0]).toBe('ਹੰਝੂਆਂ');
+});

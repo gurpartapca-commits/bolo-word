@@ -33,6 +33,16 @@
     return changed ? ch.join('') : null;
   }
 
+  // 2b. Tone letters. ਘ ਝ ਢ ਧ ਭ are spoken as a tone, not a breathy sound, so speech services often
+  // write the plain letter instead (ਹੰਝੂਆਂ heard as ਹੰਜੂਆਂ). Each tone letter, and the plain letters it gets mistaken for.
+  const TONE = { 'ਜ': 'ਝ', 'ਚ': 'ਝ', 'ਗ': 'ਘ', 'ਕ': 'ਘ', 'ਦ': 'ਧ', 'ਤ': 'ਧ', 'ਡ': 'ਢ', 'ਟ': 'ਢ', 'ਬ': 'ਭ', 'ਪ': 'ਭ' };
+  // Every spelling with one plain letter swapped for its tone letter (the caller keeps only known words).
+  function toneVariants(w) {
+    const ch = [...norm(w)], out = [];
+    ch.forEach((c, i) => { if (TONE[c] && ch[i + 1] !== '਼') out.push(ch.slice(0, i).concat(TONE[c], ch.slice(i + 1)).join('')); });
+    return out;
+  }
+
   // 3. English words the speech service types in English letters.
   // First the usual Gurmukhi spelling, then (where natural) a Punjabi word.
   const EN = {
@@ -87,5 +97,5 @@
 
   // The Gurmukhi spellings offered for English words are accepted words too, so choosing one never gets it flagged.
   const EN_WORDS = Object.values(EN).flat().join(' ').split(' ');
-  window.BoloRules = { norm, nasalFix, isLatin, english, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
+  window.BoloRules = { norm, nasalFix, toneVariants, isLatin, english, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
 })();
