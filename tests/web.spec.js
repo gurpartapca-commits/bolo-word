@@ -81,6 +81,7 @@ test.describe('dictation', () => {
 
   test('clear explains a blocked microphone and offers the setup test', async ({ page }) => {
     await page.click('#mic');
+    await expect(page.locator('#status')).toContainText('Listening');
     await page.evaluate(() => __fail('not-allowed'));
     await expect(page.locator('#banner')).toContainText('Microphone');
     await expect(page.locator('#banner button')).toHaveText('Test my setup');

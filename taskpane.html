@@ -9,7 +9,8 @@
 <script src="bridge.js?v=2.2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Gurmukhi&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap" />
+<!-- Hindi and Urdu fonts load only when you switch to those languages. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Gurmukhi&family=Noto+Sans+Gurmukhi:wght@400;600&display=swap" />
 <style>
 /* Built to sit beside a Word document: Word's own UI font and neutrals, one magenta accent (phulkari thread), nothing wider than the pane. */
 :root {
@@ -399,7 +400,17 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   const codes = () => (lang === 'en' ? [enVariant.value] : L().codes);
 
   // ================= rendering =================
+  const extraFonts = { hi: 'Noto+Sans+Devanagari:wght@400;600', ur: 'Noto+Naskh+Arabic:wght@400;600' }, fontDone = new Set();
+  function ensureScriptFont() {
+    const fam = extraFonts[lang];
+    if (!fam || fontDone.has(fam)) return;
+    fontDone.add(fam);
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam + '&display=swap';
+    document.head.appendChild(l);
+  }
   function renderLang() {
+    ensureScriptFont();
     document.querySelectorAll('#langs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     hearing.dir = draft.dir = L().dir;
     hearing.lang = draft.lang = L().html;
@@ -951,7 +962,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   // (mahan-kosh-words.js), plus modern everyday words (punjabi-common-words.js) so spellings like
   // ਗਿਆ or ਸੁਣਿਆ aren't flagged. Both load after the panel opens so it starts quickly.
   const VERSION = document.documentElement.dataset.boloVersion || '';
-  let PA_WORDS = [], rank = new Map(), byLen = new Map(), MK_COUNT = 0, MODERN_NEW = 0;
+  let PA_WORDS = [], rank = new Map(), byLen = new Map(), MK_COUNT = 0, MODERN_NEW = 0, ABBR = new Set();
   const WORD_RE = /[ਁ-ੵ]+|[\p{L}\p{M}]+/gu;
   const isGur = (w) => /^[ਁ-ੵ]+$/.test(w);
 
@@ -972,7 +983,8 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       rank = new Map(PA_WORDS.map((w, i) => [w, i]));
       byLen = new Map();
       PA_WORDS.forEach((w) => { const n = [...w].length; if (!byLen.has(n)) byLen.set(n, []); byLen.get(n).push(w); });
-      delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN;
+      ABBR = new Set((window.BOLO_MK_ABBREVIATIONS || '').split(' ').filter(Boolean));
+      delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_MK_ABBREVIATIONS;
       updateVocabStat(!mkOk); return mkOk;
     });
     return loadVocab.p;
@@ -1048,6 +1060,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     const cands = mine.concat(lang === 'pa' ? [].concat(...[-2, -1, 0, 1, 2].map((d) => byLen.get(n + d) || [])) : []);
     for (const c of cands) {
       if (c === w) continue;
+      if (ABBR.has(c) && !mine.includes(c)) continue;   // ਸੰ, ਵਿ, ਕ੍ਰਿ… are Mahan Kosh labels, not replacements
       const C = unit(c);
       if (Math.abs(C.length - W.length) > max * 2) continue;
       let shared = 0; const left = W.slice();
