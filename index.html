@@ -7,7 +7,8 @@
 <meta name="description" content="Speak Punjabi and get editable Gurmukhi text in your browser. Also Hindi, Urdu and English. Free, no signup." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Gurmukhi&family=Mukta+Mahee:wght@400;500;700&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Serif+Gurmukhi:wght@400;600&family=Baloo+Paaji+2:wght@400;600&family=Anek+Gurmukhi:wght@400;600&family=Hind:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Tiro+Devanagari+Hindi&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Naskh+Arabic:wght@400;600&family=Gulzar&display=swap" />
+<!-- Only the fonts every visit needs; other writing fonts load when you choose them (see ensureFont). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Gurmukhi&family=Mukta+Mahee:wght@400;500;700&family=Noto+Sans+Gurmukhi:wght@400;600&display=swap" />
 <style>
 /* A writing desk: the sheet of paper is the centrepiece, the controls sit in a column beside it.
    Colours come from phulkari embroidery: indigo cloth, magenta and marigold thread. */
@@ -546,8 +547,6 @@ dialog .help > div { padding: 14px 16px 12px; }
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
-<script src="mahan-kosh-words.js?v=2.2"></script>
-<script src="punjabi-common-words.js?v=2.2"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
@@ -633,7 +632,26 @@ dialog .help > div { padding: 14px 16px 12px; }
     fontSel.value = L().fonts.includes(saved) ? saved : L().fonts[0];
   }
 
+  // Web fonts are fetched only when a language or font that needs them is chosen.
+  const WEB_FONTS = {
+    'Noto Sans Gurmukhi': ':wght@400;600', 'Noto Serif Gurmukhi': ':wght@400;600', 'Mukta Mahee': ':wght@400;500;700',
+    'Anek Gurmukhi': ':wght@400;600', 'Baloo Paaji 2': ':wght@400;600', 'Tiro Gurmukhi': '', 'Hind': ':wght@400;600',
+    'Noto Sans Devanagari': ':wght@400;600', 'Tiro Devanagari Hindi': '', 'Noto Nastaliq Urdu': ':wght@400;600',
+    'Noto Naskh Arabic': ':wght@400;600', 'Gulzar': ''
+  };
+  const fontsLoaded = new Set(['Tiro Gurmukhi', 'Mukta Mahee', 'Noto Sans Gurmukhi']);
+  function ensureFont(name) {
+    if (!(name in WEB_FONTS) || fontsLoaded.has(name)) return;
+    fontsLoaded.add(name);
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + WEB_FONTS[name] + '&display=swap';
+    document.head.appendChild(l);
+  }
+
   function applyLook() {
+    ensureFont(fontSel.value);
+    if (L().script === 'urdu') { ensureFont('Noto Nastaliq Urdu'); ensureFont('Noto Naskh Arabic'); }
+    if (L().script === 'devanagari') ensureFont('Noto Sans Devanagari');
     const fam = `"${fontSel.value}", ${L().script === 'urdu' ? '"Noto Nastaliq Urdu", "Noto Naskh Arabic"' : L().script === 'devanagari' ? '"Noto Sans Devanagari"' : '"Noto Sans Gurmukhi"'}, system-ui, sans-serif`;
     ta.style.fontFamily = fam;
     hearing.style.fontFamily = fam;
@@ -1041,13 +1059,30 @@ dialog .help > div { padding: 14px 16px 12px; }
   // Built-in Punjabi vocabulary: headwords and text of Bhai Kahan Singh Nabha's Mahan Kosh
   // (mahan-kosh-words.js, ordered most-common first). Plus "my words", saved in this browser.
   // Modern everyday words (punjabi-common-words.js) come first so suggestions prefer modern spellings.
-  const MK_WORDS = (window.BOLO_VOCAB_PA || '').split(' ').filter(Boolean);
-  const MODERN = (window.BOLO_VOCAB_PA_MODERN || '').split(' ').filter(Boolean);
-  const PA_WORDS = [...new Set([...MODERN, ...MK_WORDS])];
-  const MODERN_NEW = PA_WORDS.length - MK_WORDS.length;
-  const rank = new Map(PA_WORDS.map((w, i) => [w, i]));
-  const byLen = new Map();
-  PA_WORDS.forEach((w) => { const n = [...w].length; if (!byLen.has(n)) byLen.set(n, []); byLen.get(n).push(w); });
+  // The word lists load after the page is ready, so you can start speaking at once.
+  let MK_WORDS = [], PA_WORDS = [], MODERN_NEW = 0, rank = new Map(), byLen = new Map(), ABBR = new Set(), vocabState = 'loading';
+  function loadVocab() {
+    const load = (file) => new Promise((ok) => {
+      const sc = document.createElement('script');
+      sc.src = file + '?v=' + encodeURIComponent(VERSION);
+      sc.onload = () => ok(true); sc.onerror = () => ok(false);
+      document.body.appendChild(sc);
+    });
+    return Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js')]).then(([mkOk]) => {
+      MK_WORDS = (window.BOLO_VOCAB_PA || '').split(' ').filter(Boolean);
+      const modern = (window.BOLO_VOCAB_PA_MODERN || '').split(' ').filter(Boolean);
+      ABBR = new Set((window.BOLO_MK_ABBREVIATIONS || '').split(' ').filter(Boolean));
+      PA_WORDS = [...new Set([...modern, ...MK_WORDS])];
+      MODERN_NEW = PA_WORDS.length - MK_WORDS.length;
+      rank = new Map(PA_WORDS.map((w, i) => [w, i]));
+      byLen = new Map();
+      PA_WORDS.forEach((w) => { const n = [...w].length; if (!byLen.has(n)) byLen.set(n, []); byLen.get(n).push(w); });
+      delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_MK_ABBREVIATIONS;
+      vocabState = mkOk ? 'ready' : 'failed';
+      updateVocabStat();
+      if (!$('checkPanel').hidden) renderCheck();
+    });
+  }
   const WORD_RE = /[ਁ-ੵ]+|[\p{L}\p{M}]+/gu;
   const isGur = (w) => /^[ਁ-ੵ]+$/.test(w);
 
@@ -1115,6 +1150,7 @@ dialog .help > div { padding: 14px 16px 12px; }
     const W = unit(w), wl = W.length;
     for (const c of cands) {
       if (c === w) continue;
+      if (ABBR.has(c) && !mine.includes(c)) continue;   // ਸੰ, ਵਿ, ਕ੍ਰਿ… are Mahan Kosh labels, not replacements
       const C = unit(c);
       if (Math.abs(C.length - wl) > max * 2) continue;
       let shared = 0; const pool2 = W.slice();
@@ -1142,7 +1178,8 @@ dialog .help > div { padding: 14px 16px 12px; }
     const n = myWords(lang).length;
     $('myCount').textContent = n;
     $('vocabStat').textContent = lang === 'pa'
-      ? (MK_WORDS.length ? `${MK_WORDS.length.toLocaleString()} Mahan Kosh words + ${MODERN_NEW.toLocaleString()} modern words + ${n} of yours` : `Mahan Kosh word list not found (mahan-kosh-words.js) · ${n} of your words`)
+      ? (MK_WORDS.length ? `${MK_WORDS.length.toLocaleString()} Mahan Kosh words + ${MODERN_NEW.toLocaleString()} modern words + ${n} of yours`
+        : vocabState === 'loading' ? `Loading Mahan Kosh words… · ${n} of yours` : `Mahan Kosh word list didn't load · ${n} of your words`)
       : `${n} of your words for this language`;
     $('checkBtn').disabled = !hasVocab();
   }
@@ -1467,6 +1504,8 @@ dialog .help > div { padding: 14px 16px 12px; }
   if (!curId) newEntry();
   if (draft) saveHistory();
   counts();
+  // Load the word lists once the page itself has finished loading, so nothing waits for them.
+  if (document.readyState === 'complete') loadVocab(); else window.addEventListener('load', loadVocab, { once: true });
   // index.html#test opens Test my setup straight away (the Word panel links here).
   if (location.hash === '#test') setTimeout(openTest, 300);
   window.addEventListener('beforeunload', () => { if (wanted) stop(); saveHistory(); });
