@@ -101,15 +101,34 @@ for (const where of ['web page', 'Word panel']) {
     if (where === 'web page') {
       await offline(page);
       await page.goto('index.html');
-      await expect(page.locator('#vocabStat')).toContainText('literary words');
+      await expect(page.locator('#vocabStat')).toContainText('Gurbani words');
       await setText(page, '#transcript', words);
     } else {
       await offline(page, fakeOffice({ platform: 'OfficeOnline' }));
       await page.goto('taskpane.html');
-      await expect(page.locator('#vocabStat')).toContainText('literary words');
+      await expect(page.locator('#vocabStat')).toContainText('Gurbani words');
       await page.evaluate((t) => { __doc.text = t; }, words);
     }
     await page.click('#checkBtn');
     await expect(page.locator('#unknownList .w')).toHaveText(['ਮੁਂਡਾ']);     // only the real slip is flagged
+  });
+}
+
+for (const where of ['web page', 'Word panel']) {
+  test(`${where}: Gurbani, Vaaran Bhai Gurdas, Ardaas and classical poets' words are accepted; ਕਿਉ is still flagged`, async ({ page }) => {
+    const words = 'ਹੋਇ ਰਹਾਉ ਕੇਤੜਿਆਂ ਗੁਰਦੁਆਰਿਆਂ ਪਛਤਾਂਵਦਾ ਕਿਉ';
+    if (where === 'web page') {
+      await offline(page);
+      await page.goto('index.html');
+      await expect(page.locator('#vocabStat')).toContainText('Gurbani words');
+      await setText(page, '#transcript', words);
+    } else {
+      await offline(page, fakeOffice({ platform: 'OfficeOnline' }));
+      await page.goto('taskpane.html');
+      await expect(page.locator('#vocabStat')).toContainText('Gurbani words');
+      await page.evaluate((t) => { __doc.text = t; }, words);
+    }
+    await page.click('#checkBtn');
+    await expect(page.locator('#unknownList .w')).toHaveText(['ਕਿਉ']);
   });
 }
