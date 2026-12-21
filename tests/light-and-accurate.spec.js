@@ -22,13 +22,13 @@ test('web page is usable before the dictionary has finished loading', async ({ p
   let release; const gate = new Promise((r) => { release = r; });
   await page.route(/mahan-kosh-words\.js/, async (route) => { await gate; route.continue(); });
   await page.goto('index.html');
-  await expect(page.locator('#vocabStat')).toContainText('Loading Mahan Kosh');
+  await expect(page.locator('#vocabStat')).toContainText("Loading Bhai Kahan Singh Nabha's Mahan Kosh");
   await setText(page, '#transcript', '');
   await page.click('#mic');
   await page.evaluate(() => __say('ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਡੰਡੀ'));
   await expect(page.locator('#transcript')).toHaveValue('ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ।');          // dictation works straight away
   release();
-  await expect(page.locator('#vocabStat')).toContainText('76,237 Mahan Kosh words');
+  await expect(page.locator('#vocabStat')).toContainText("Based on Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words)");
 });
 
 for (const where of ['web page', 'Word panel']) {

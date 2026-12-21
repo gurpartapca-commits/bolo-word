@@ -255,7 +255,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     <div class="checkhead">
       <div class="statebox">
         <b>Check spelling</b>
-        <span class="tally" id="vocabStat">Loading Mahan Kosh words…</span>
+        <span class="tally" id="vocabStat">Loading Bhai Kahan Singh Nabha's Mahan Kosh…</span>
       </div>
       <button class="btn" type="button" id="checkBtn" disabled>Check</button>
     </div>
@@ -1087,8 +1087,8 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     const n = myWords().length;
     $('myCount').textContent = n;
     $('vocabStat').textContent = lang === 'pa'
-      ? (PA_WORDS.length ? `${MK_COUNT.toLocaleString()} Mahan Kosh + ${MODERN_NEW.toLocaleString()} modern words + ${n} of yours`
-        : failed ? `Mahan Kosh list didn't load · ${n} of your words` : 'Loading Mahan Kosh words…')
+      ? (PA_WORDS.length ? `Based on Bhai Kahan Singh Nabha's Mahan Kosh (${MK_COUNT.toLocaleString()} words) + ${MODERN_NEW.toLocaleString()} modern words + ${n} of yours`
+        : failed ? `Bhai Kahan Singh Nabha's Mahan Kosh didn't load · ${n} of your words` : "Loading Bhai Kahan Singh Nabha's Mahan Kosh…")
       : `${n} of your words for ${L().name}`;
     $('checkBtn').disabled = !hasVocab();
     $('checkBtn').textContent = mode === 'draft' ? 'Check draft' : 'Check document';
