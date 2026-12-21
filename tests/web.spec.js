@@ -81,6 +81,7 @@ test.describe('dictation', () => {
 
   test('clear explains a blocked microphone and offers the setup test', async ({ page }) => {
     await page.click('#mic');
+    await expect(page.locator('#status')).toContainText('Listening');
     await page.evaluate(() => __fail('not-allowed'));
     await expect(page.locator('#banner')).toContainText('Microphone');
     await expect(page.locator('#banner button')).toHaveText('Test my setup');
@@ -228,4 +229,10 @@ test.describe('setup and updates', () => {
     await dictate(page, 'ਠੀਕ ਹੈ');
     expect(errors).toEqual([]);
   });
+});
+
+test('index.html#test opens Test my setup straight away', async ({ page }) => {
+  await page.goto('about:blank');                                      // a real new visit, not just a #change
+  await page.goto('index.html#test');
+  await expect(page.locator('#testDlg')).toBeVisible();
 });

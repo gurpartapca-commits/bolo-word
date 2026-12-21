@@ -5,22 +5,22 @@ Speak Punjabi and get Gurmukhi text: on a web page, or typed straight into Micro
 - **Web page:** https://gurpartapca-commits.github.io/bolo-word/
 - **Word add-in:** add [`manifest.xml`](manifest.xml) to Word (steps below)
 
-Spelling is checked against Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words), plus a list of modern everyday words and your own words. A word counts as correct if it's in any of them.
+Spelling is checked against Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words), plus a list of modern everyday words and your own words. A word counts as correct if it's in any of them. Your own words (My words) are shared between the web page and the Word panel on the same computer.
 
 ## How updates go live
 
 Every change is tested automatically before anyone sees it:
 
-1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 30 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
+1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 43 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
 2. If a check fails, the pull request shows a red ✕ and the live site stays as it is.
-3. When the checks pass and the pull request is merged, GitHub publishes the site. Every page is stamped with its version and the commit (for example `2.1+3e85e78`), so browsers and Word fetch the new files instead of old copies, and the web page shows a "new version ready" notice.
+3. When the checks pass and the pull request is merged, GitHub publishes the site. Every page is stamped with its version and the commit (for example `2.2+3e85e78`), so browsers and Word fetch the new files instead of old copies, and the web page shows a "new version ready" notice.
 4. The first time a version goes out, it's recorded under **Releases**, so any earlier version can be brought back.
 
 One-time setting: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 ## Changing the version
 
-The version lives in `package.json` (`2.1.0` is shown as **2.1**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
+The version lives in `package.json` (`2.2.0` is shown as **2.2**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
 
 ## Files
 
