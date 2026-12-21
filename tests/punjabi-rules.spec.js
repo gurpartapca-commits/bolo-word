@@ -115,8 +115,8 @@ for (const where of ['web page', 'Word panel']) {
 }
 
 for (const where of ['web page', 'Word panel']) {
-  test(`${where}: Gurbani, Vaaran Bhai Gurdas, Ardaas and classical poets' words are accepted; ਕਿਉ is still flagged`, async ({ page }) => {
-    const words = 'ਹੋਇ ਰਹਾਉ ਕੇਤੜਿਆਂ ਗੁਰਦੁਆਰਿਆਂ ਪਛਤਾਂਵਦਾ ਕਿਉ';
+  test(`${where}: Gurbani, Vaaran Bhai Gurdas, Ardaas and classical poets' words (incl. Bulleh Shah, Chatrik, Puran Singh, Bhai Vir Singh) are accepted; ਕਿਉ is still flagged`, async ({ page }) => {
+    const words = 'ਹੋਇ ਰਹਾਉ ਕੇਤੜਿਆਂ ਗੁਰਦੁਆਰਿਆਂ ਪਛਤਾਂਵਦਾ ਉਏ ਉਸਰਨ ਉੱਚਿਆ ਉਛਾਲੇ ਕਿਉ';
     if (where === 'web page') {
       await offline(page);
       await page.goto('index.html');

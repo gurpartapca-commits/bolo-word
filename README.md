@@ -33,7 +33,7 @@ The version lives in `package.json` (`2.2.0` is shown as **2.2**). When it chang
 | `mahan-kosh-words.js` | Word list from Bhai Kahan Singh Nabha's Mahan Kosh |
 | `punjabi-common-words.js` | Modern everyday Punjabi words (includes the aspell-pa list, GPL-2.0-or-later) |
 | `literary-words.js` | Accepted words from Punjabi literature, single words only: Shiv Kumar Batalvi's *Sampooran Kav Sangreh* (2,512) and Waris Shah's *Heer* (2,766 more) |
-| `classical-words.js` | Accepted words from Sri Guru Granth Sahib Ji, Vaaran Bhai Gurdas Ji and Ardaas (text from the [Shabad OS database](https://github.com/shabados/database), CC BY-SA 4.0), and classical poets such as Qadir Yar, Muqbil and Najabat (public domain) |
+| `classical-words.js` | Accepted words from Sri Guru Granth Sahib Ji, Vaaran Bhai Gurdas Ji and Ardaas (text from the [Shabad OS database](https://github.com/shabados/database), CC BY-SA 4.0), and public-domain poets: Qadir Yar, Muqbil, Najabat, Bulleh Shah, Shah Hussain, Sultan Bahu, Hashim Shah, Bhai Vir Singh, Dhani Ram Chatrik, Prof. Puran Singh, Charan Singh Shaheed and others |
 | `gurmukhi-rules.js` | Spelling rules shared by the page and the panel: both ways of typing ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼ count as one, tippi/bindi suggestions, Gurmukhi spellings for English words, spoken and regional forms (ਥੋਡਾ, ਸੀਗਾ, ਬਾਹਲਾ…) |
 | `sw.js` | Lets the web page and the dictionary open without internet (always fetches the newest version when online) |
 | `manifest.xml`, `commands.html`, `assets/` | What Word needs to load the add-in |
