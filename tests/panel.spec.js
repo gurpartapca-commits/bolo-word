@@ -56,7 +56,7 @@ test.describe('Word in the browser', () => {
 
   test('spelling check uses Mahan Kosh + modern words and fixes the document', async ({ page }) => {
     await expect(page.locator('#vocabStat')).toContainText("Based on Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words) + ");
-    await expect(page.locator('#vocabStat')).toContainText('modern words');
+    await expect(page.locator('#vocabStat')).toContainText('literary words');
     await page.evaluate(() => { __doc.text = 'ਮੈਂ ਸੁਣਿਆ ਉਹ ਘਰ ਗਿਆ। ਮੋਸਮ ਠੰਡਾ ਸੀ, ਮੋਸਮ ਵਧੀਆ'; });
     await page.click('#checkBtn');
     await expect(page.locator('#unknownList .w')).toHaveText(['ਮੋਸਮ']);   // ਗਿਆ, ਸੁਣਿਆ not flagged
@@ -67,7 +67,7 @@ test.describe('Word in the browser', () => {
   test('auto-fix while speaking', async ({ page }) => {
     await page.click('#settings summary');
     await page.check('#autofix');
-    await expect(page.locator('#vocabStat')).toContainText('modern words');
+    await expect(page.locator('#vocabStat')).toContainText('literary words');
     await listen(page);
     await page.evaluate(() => __say('ਅੱਜ ਮੋਸਮ ਠੰਡਾ'));
     await expect.poll(() => doc(page)).toBe('ਅੱਜ ਮੌਸਮ ਠੰਡਾ');
