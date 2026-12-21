@@ -229,3 +229,9 @@ test.describe('setup and updates', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test('index.html#test opens Test my setup straight away', async ({ page }) => {
+  await page.goto('about:blank');                                      // a real new visit, not just a #change
+  await page.goto('index.html#test');
+  await expect(page.locator('#testDlg')).toBeVisible();
+});
