@@ -12,7 +12,7 @@ test.beforeEach(async ({ page, context }) => {
   await page.addInitScript(FAKE_SPEECH);
   await offline(page);
   await page.goto('index.html');
-  await expect(page.locator('#vocabStat')).toContainText('76,237 Mahan Kosh words');
+  await expect(page.locator('#vocabStat')).toContainText("Based on Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words)");
   await setText(page, T, '');
 });
 

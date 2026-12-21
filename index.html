@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="2.2">
+<html lang="en" data-bolo-version="2.3">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -343,7 +343,7 @@ dialog .help > div { padding: 14px 16px 12px; }
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v2.2</span></div>
+    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v2.3</span></div>
     <div class="top-actions">
       <button class="chip-btn" id="historyBtn" type="button" title="Your earlier texts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span>
@@ -455,7 +455,7 @@ dialog .help > div { padding: 14px 16px 12px; }
           <div class="vocab-head">
             <div class="vocab-info">
               <b>Vocabulary</b>
-              <span id="vocabStat">Loading Mahan Kosh words…</span>
+              <span id="vocabStat">Loading Bhai Kahan Singh Nabha's Mahan Kosh…</span>
             </div>
           </div>
           <div class="vocab-actions">
@@ -481,6 +481,12 @@ dialog .help > div { padding: 14px 16px 12px; }
               <label class="btn file-btn" for="importWords">Import .txt</label>
               <input type="file" id="importWords" accept=".txt,text/plain" hidden />
               <button class="btn" id="exportWords" type="button">Download list</button>
+            </div>
+            <p class="panel-sum">Your words, History and settings live only in this browser. Keep a backup file in case it's cleared.</p>
+            <div class="panel-actions">
+              <button class="btn" id="backupBtn" type="button">Back up everything</button>
+              <label class="btn file-btn" for="restoreFile">Restore backup</label>
+              <input type="file" id="restoreFile" accept=".json,application/json" hidden />
             </div>
           </div>
         </div>
@@ -540,13 +546,14 @@ dialog .help > div { padding: 14px 16px 12px; }
   </dialog>
 
   <footer>
-    <div>Bolo Punjabi v2.2 · Your texts are saved only in this browser.</div>
+    <div>Bolo Punjabi v2.3 · Your texts are saved only in this browser.</div>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
+<script src="gurmukhi-rules.js?v=2.3"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
@@ -1072,7 +1079,7 @@ dialog .help > div { padding: 14px 16px 12px; }
       MK_WORDS = (window.BOLO_VOCAB_PA || '').split(' ').filter(Boolean);
       const modern = (window.BOLO_VOCAB_PA_MODERN || '').split(' ').filter(Boolean);
       ABBR = new Set((window.BOLO_MK_ABBREVIATIONS || '').split(' ').filter(Boolean));
-      PA_WORDS = [...new Set([...modern, ...MK_WORDS])];
+      PA_WORDS = [...new Set([...modern, ...MK_WORDS, ...((window.BoloRules && window.BoloRules.DIALECT) || [])].map(N))];
       MODERN_NEW = PA_WORDS.length - MK_WORDS.length;
       rank = new Map(PA_WORDS.map((w, i) => [w, i]));
       byLen = new Map();
@@ -1084,18 +1091,20 @@ dialog .help > div { padding: 14px 16px 12px; }
     });
   }
   const WORD_RE = /[ਁ-ੵ]+|[\p{L}\p{M}]+/gu;
+  const N = (w) => (window.BoloRules ? window.BoloRules.norm(w) : w);
   const isGur = (w) => /^[ਁ-ੵ]+$/.test(w);
 
   function myWords(l) { return store.get('myWords.' + l, []); }
   function setMyWords(l, list) {
-    const clean = [...new Set(list.map((w) => w.trim()).filter(Boolean))];
+    const clean = [...new Set(list.map((w) => N(w.trim())).filter(Boolean))];
     store.set('myWords.' + l, clean);
     updateVocabStat();
     return clean;
   }
   const mySet = () => new Set(myWords(lang));
   function known(w, mine = mySet()) {
-    return mine.has(w) || (lang === 'pa' && rank.has(w)) || /^[\d੦-੯]+$/.test(w);
+    const n = N(w);
+    return mine.has(w) || mine.has(n) || (lang === 'pa' && rank.has(n)) || /^[\d੦-੯]+$/.test(w);
   }
   function hasVocab() { return (lang === 'pa' && PA_WORDS.length > 0) || myWords(lang).length > 0; }
 
@@ -1142,7 +1151,20 @@ dialog .help > div { padding: 14px 16px 12px; }
     return prev[B.length];
   }
 
+
+  // Rules from gurmukhi-rules.js: English words get a Gurmukhi spelling; a tippi/bindi slip gets the
+  // rule-following spelling first when that spelling is a known word (only ever a suggestion).
   function suggest(w, max = 2, limit = 3) {
+    const R = window.BoloRules;
+    if (lang === 'pa' && R && R.isLatin(w)) return R.english(w).map((x) => ({ w: x, d: 0 }));
+    const res = suggestNear(w, max, limit);
+    if (lang !== 'pa' || !R) return res;
+    const fix = R.nasalFix(w);
+    if (!fix || ABBR.has(fix)) return res;
+    if (known(fix)) return [{ w: fix, d: 0 }].concat(res.filter((r) => r.w !== fix)).slice(0, limit);
+    return res.length < limit && !res.some((r) => r.w === fix) ? res.concat({ w: fix, d: max }) : res;
+  }
+  function suggestNear(w, max = 2, limit = 3) {
     const pool = [];
     const mine = myWords(lang);
     const n = [...w].length;
@@ -1165,6 +1187,7 @@ dialog .help > div { padding: 14px 16px 12px; }
 
   // Optional: replace a word we don't know when exactly one known word is a single small slip away.
   function autoFix(text) {
+    text = N(text);
     if (!$('autofix').checked || !hasVocab()) return text;
     const mine = mySet();
     return text.replace(WORD_RE, (w) => {
@@ -1178,8 +1201,8 @@ dialog .help > div { padding: 14px 16px 12px; }
     const n = myWords(lang).length;
     $('myCount').textContent = n;
     $('vocabStat').textContent = lang === 'pa'
-      ? (MK_WORDS.length ? `${MK_WORDS.length.toLocaleString()} Mahan Kosh words + ${MODERN_NEW.toLocaleString()} modern words + ${n} of yours`
-        : vocabState === 'loading' ? `Loading Mahan Kosh words… · ${n} of yours` : `Mahan Kosh word list didn't load · ${n} of your words`)
+      ? (MK_WORDS.length ? `Based on Bhai Kahan Singh Nabha's Mahan Kosh (${MK_WORDS.length.toLocaleString()} words) + ${MODERN_NEW.toLocaleString()} modern words + ${n} of yours`
+        : vocabState === 'loading' ? `Loading Bhai Kahan Singh Nabha's Mahan Kosh… · ${n} of yours` : `Bhai Kahan Singh Nabha's Mahan Kosh didn't load · ${n} of your words`)
       : `${n} of your words for this language`;
     $('checkBtn').disabled = !hasVocab();
   }
@@ -1194,7 +1217,7 @@ dialog .help > div { padding: 14px 16px 12px; }
   function unknownWords() {
     const mine = mySet(), seen = new Map();
     for (const w of ta.value.match(WORD_RE) || []) {
-      if (lang === 'pa' && !isGur(w)) continue;
+      if (lang === 'pa' && !isGur(w) && !(window.BoloRules && window.BoloRules.isLatin(w))) continue;
       if (!known(w, mine)) seen.set(w, (seen.get(w) || 0) + 1);
     }
     return [...seen];
@@ -1267,6 +1290,34 @@ dialog .help > div { padding: 14px 16px 12px; }
     const list = myWords(lang);
     if (!list.length) return toast('Your word list is empty');
     save(new Blob(['﻿' + list.join('\n')], { type: 'text/plain;charset=utf-8' }), `bolo-my-words-${lang}.txt`);
+  });
+  // Backup: every bolo.* setting, My words and History in one file. Restore merges, never deletes.
+  $('backupBtn').addEventListener('click', () => {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('bolo.')) data[k] = localStorage.getItem(k); }
+    const file = { app: 'bolo-punjabi', version: VERSION, saved: new Date().toISOString(), data };
+    save(new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' }), `bolo-backup-${new Date().toISOString().slice(0, 10)}.json`);
+  });
+  $('restoreFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    let file; try { file = JSON.parse(await f.text()); } catch { return toast('That isn’t a Bolo backup file'); }
+    if (!file || file.app !== 'bolo-punjabi' || typeof file.data !== 'object') return toast('That isn’t a Bolo backup file');
+    const parse = (v, d) => { try { return JSON.parse(v); } catch { return d; } };
+    let words = 0, notes = 0;
+    for (const [k, v] of Object.entries(file.data)) {
+      if (!k.startsWith('bolo.') || typeof v !== 'string') continue;
+      if (k.startsWith('bolo.myWords.')) {
+        const have = parse(localStorage.getItem(k), []) || [], add = (parse(v, []) || []).filter((w) => typeof w === 'string');
+        const all = [...new Set([...have, ...add].map((w) => N(w.trim())).filter(Boolean))];
+        words += all.length - have.length; localStorage.setItem(k, JSON.stringify(all));
+      } else if (k === 'bolo.history') {
+        const have = getHist(), ids = new Set(have.map((x) => x.id));
+        const add = (parse(v, []) || []).filter((x) => x && x.id && !ids.has(x.id));
+        notes = add.length; store.set('history', have.concat(add).sort((a, b) => b.t - a.t).slice(0, 100));
+      } else if (localStorage.getItem(k) == null) localStorage.setItem(k, v);
+    }
+    updateVocabStat(); if (!$('myPanel').hidden) fillMyWords();
+    toast(`Restored: ${words} new word${words === 1 ? '' : 's'}, ${notes} History entr${notes === 1 ? 'y' : 'ies'}`);
   });
   ta.addEventListener('input', () => { if (!$('checkPanel').hidden) { clearTimeout(ta._ck); ta._ck = setTimeout(renderCheck, 600); } });
   $('autofix').checked = store.get('autofix', false);
@@ -1506,6 +1557,10 @@ dialog .help > div { padding: 14px 16px 12px; }
   counts();
   // Load the word lists once the page itself has finished loading, so nothing waits for them.
   if (document.readyState === 'complete') loadVocab(); else window.addEventListener('load', loadVocab, { once: true });
+  // Offline copy of this page and the dictionary (always network-first, so it never holds back an update).
+  if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}), { once: true });
+  }
   // index.html#test opens Test my setup straight away (the Word panel links here).
   if (location.hash === '#test') setTimeout(openTest, 300);
   window.addEventListener('beforeunload', () => { if (wanted) stop(); saveHistory(); });
