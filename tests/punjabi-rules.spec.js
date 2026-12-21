@@ -96,8 +96,8 @@ test.describe('offline copy', () => {
 });
 
 for (const where of ['web page', 'Word panel']) {
-  test(`${where}: words from Shiv Kumar Batalvi's poetry are accepted`, async ({ page }) => {
-    const words = 'ਬਿਰਹੋਂ ਨੈਣਾਂ ਪੀੜਾਂ ਝਾਂਜਰਾਂ ਸੱਜਣਾ ਹਵਾਵਾਂ ਮੁਂਡਾ';
+  test(`${where}: words from Batalvi's poetry and Heer Waris Shah are accepted; English-word spellings are accepted`, async ({ page }) => {
+    const words = 'ਬਿਰਹੋਂ ਨੈਣਾਂ ਪੀੜਾਂ ਹੰਝੂਆਂ ਸੱਜਣਾ ਹਵਾਵਾਂ ਸਿਆਲਾਂ ਜੱਟੜੀ ਬੁਝਾਰਤਾਂ ਵਿਦਿਆਰਥੀ ਮੀਟਿੰਗ ਮੁਂਡਾ';
     if (where === 'web page') {
       await offline(page);
       await page.goto('index.html');
