@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" data-bolo-version="2.7">
+<html lang="en" data-bolo-version="2.8">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Bolo Punjabi</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="bridge.js?v=2.7"></script>
-<script src="gurmukhi-rules.js?v=2.7"></script>
+<script src="bridge.js?v=2.8"></script>
+<script src="gurmukhi-rules.js?v=2.8"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- Hindi and Urdu fonts load only when you switch to those languages. -->
@@ -290,6 +290,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <label class="toggle" id="numeralsWrap"><input type="checkbox" id="numerals" /> Gurmukhi numerals <span lang="pa">(੧੨੩)</span></label>
       <label class="toggle"><input type="checkbox" id="spoken" checked /> Spoken punctuation</label>
       <label class="toggle"><input type="checkbox" id="autofix" /> Fix one-letter slips automatically while I speak</label>
+      <label class="toggle"><input type="checkbox" id="tonefix" /> Put back ਘ ਝ ਢ ਧ ਭ the speech service drops</label>
       <label class="toggle" id="fillersWrap"><input type="checkbox" id="fillers" checked /> Remove filler words (um, uh)</label>
       <div class="field azure" id="azureBox">
         <label for="azKey">Azure Speech (for the Word app)</label>
@@ -326,7 +327,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <li>Check names, numbers and English words afterwards.</li>
       <li><kbd>Ctrl</kbd>+<kbd>M</kbd> starts or stops while this panel is focused.</li>
     </ul>
-    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v2.7</p>
+    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v2.8</p>
   </details>
 </div>
 
@@ -1034,7 +1035,8 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
 
   // Punjabi-aware edit distance: look-alike / sound-alike swaps cost half.
   const NEAR = [['ਸ', 'ਸ਼'], ['ਜ', 'ਜ਼'], ['ਫ', 'ਫ਼'], ['ਖ', 'ਖ਼'], ['ਗ', 'ਗ਼'], ['ਲ', 'ਲ਼'], ['ਂ', 'ੰ'],
-    ['ਿ', 'ੀ'], ['ੁ', 'ੂ'], ['ੇ', 'ੈ'], ['ੋ', 'ੌ'], ['ਣ', 'ਨ'], ['ੜ', 'ਰ'], ['ਬ', 'ਵ'], ['ਇ', 'ਈ'], ['ਉ', 'ਊ'], ['ਏ', 'ਐ'], ['ਓ', 'ਔ']];
+    ['ਿ', 'ੀ'], ['ੁ', 'ੂ'], ['ੇ', 'ੈ'], ['ੋ', 'ੌ'], ['ਣ', 'ਨ'], ['ੜ', 'ਰ'], ['ਬ', 'ਵ'], ['ਇ', 'ਈ'], ['ਉ', 'ਊ'], ['ਏ', 'ਐ'], ['ਓ', 'ਔ'],
+    ['ਜ', 'ਝ'], ['ਚ', 'ਝ'], ['ਗ', 'ਘ'], ['ਕ', 'ਘ'], ['ਦ', 'ਧ'], ['ਤ', 'ਧ'], ['ਡ', 'ਢ'], ['ਟ', 'ਢ'], ['ਬ', 'ਭ'], ['ਪ', 'ਭ']];
   const unit = (w) => w.normalize('NFD').match(/.਼?/gu) || [];
   const nearSet = new Set();
   NEAR.forEach(([a, b]) => { const A = unit(a).join(''), B = unit(b).join(''); nearSet.add(A + '|' + B); nearSet.add(B + '|' + A); });
@@ -1065,6 +1067,8 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     if (lang === 'pa' && R && R.isLatin(w)) return R.english(w).map((x) => ({ w: x, d: 0 }));
     const res = suggestNear(w, max, limit);
     if (lang !== 'pa' || !R) return res;
+    const tone = toneFix(w);
+    if (tone) return [{ w: tone, d: 0 }].concat(res.filter((r) => r.w !== tone)).slice(0, limit);
     const fix = R.nasalFix(w);
     if (!fix || ABBR.has(fix)) return res;
     if (known(fix)) return [{ w: fix, d: 0 }].concat(res.filter((r) => r.w !== fix)).slice(0, limit);
@@ -1088,8 +1092,18 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     return [...new Map(pool.map((p) => [p.w, p])).values()].slice(0, limit);
   }
   // Optional: replace an unknown word when exactly one known word is a single small slip away.
+  // A lost tone letter (ਹੰਜੂਆਂ for ਹੰਝੂਆਂ): fix it when exactly one tone spelling is a known word.
+  function toneFix(w, mine) {
+    if (lang !== 'pa' || !window.BoloRules || !isGur(w) || known(w, mine)) return null;
+    const c = [...new Set(window.BoloRules.toneVariants(w))].filter((v) => known(v, mine) && !ABBR.has(v));
+    return c.length === 1 ? c[0] : null;
+  }
   function autoFix(text) {
     text = N(text);
+    if (lang === 'pa' && $('tonefix').checked && hasVocab()) {
+      const m = mySet();
+      text = text.replace(WORD_RE, (w) => toneFix(w, m) || w);
+    }
     if (!$('autofix').checked || !hasVocab()) return text;
     const mine = mySet();
     return text.replace(WORD_RE, (w) => {
@@ -1238,6 +1252,8 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     } catch (err) { toast('Couldn’t read the document: ' + ((err && err.message) || err)); }
   });
   $('autofix').checked = store.get('autofix', false);
+  $('tonefix').checked = store.get('tonefix', true);
+  $('tonefix').addEventListener('change', () => store.set('tonefix', $('tonefix').checked));
   $('autofix').addEventListener('change', () => store.set('autofix', $('autofix').checked));
 
   // ================= toast =================

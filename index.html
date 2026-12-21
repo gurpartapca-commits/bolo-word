@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="2.7">
+<html lang="en" data-bolo-version="2.8">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -343,7 +343,7 @@ dialog .help > div { padding: 14px 16px 12px; }
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v2.7</span></div>
+    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v2.8</span></div>
     <div class="top-actions">
       <button class="chip-btn" id="historyBtn" type="button" title="Your earlier texts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span>
@@ -463,6 +463,7 @@ dialog .help > div { padding: 14px 16px 12px; }
             <button class="btn" id="myWordsBtn" type="button" aria-expanded="false" aria-controls="myPanel">My words <span class="pill" id="myCount">0</span></button>
           </div>
           <label class="toggle small"><input type="checkbox" id="autofix" /> Fix one-letter slips automatically while I speak</label>
+          <label class="toggle small"><input type="checkbox" id="tonefix" /> Put back ਘ ਝ ਢ ਧ ਭ that the speech service drops (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ)</label>
           <label class="toggle small"><input type="checkbox" id="autolearn" /> Learn new words from text I copy or download</label>
 
           <div class="panel" id="checkPanel" hidden>
@@ -546,14 +547,14 @@ dialog .help > div { padding: 14px 16px 12px; }
   </dialog>
 
   <footer>
-    <div>Bolo Punjabi v2.7 · Your texts are saved only in this browser.</div>
+    <div>Bolo Punjabi v2.8 · Your texts are saved only in this browser.</div>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
-<script src="gurmukhi-rules.js?v=2.7"></script>
+<script src="gurmukhi-rules.js?v=2.8"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
@@ -1126,7 +1127,8 @@ dialog .help > div { padding: 14px 16px 12px; }
 
   // Punjabi-aware edit distance: swapping look-alike/sound-alike signs costs half.
   const NEAR = [['ਸ', 'ਸ਼'], ['ਜ', 'ਜ਼'], ['ਫ', 'ਫ਼'], ['ਖ', 'ਖ਼'], ['ਗ', 'ਗ਼'], ['ਲ', 'ਲ਼'], ['ਂ', 'ੰ'],
-    ['ਿ', 'ੀ'], ['ੁ', 'ੂ'], ['ੇ', 'ੈ'], ['ੋ', 'ੌ'], ['ਣ', 'ਨ'], ['ੜ', 'ਰ'], ['ਬ', 'ਵ'], ['ਇ', 'ਈ'], ['ਉ', 'ਊ'], ['ਏ', 'ਐ'], ['ਓ', 'ਔ']];
+    ['ਿ', 'ੀ'], ['ੁ', 'ੂ'], ['ੇ', 'ੈ'], ['ੋ', 'ੌ'], ['ਣ', 'ਨ'], ['ੜ', 'ਰ'], ['ਬ', 'ਵ'], ['ਇ', 'ਈ'], ['ਉ', 'ਊ'], ['ਏ', 'ਐ'], ['ਓ', 'ਔ'],
+    ['ਜ', 'ਝ'], ['ਚ', 'ਝ'], ['ਗ', 'ਘ'], ['ਕ', 'ਘ'], ['ਦ', 'ਧ'], ['ਤ', 'ਧ'], ['ਡ', 'ਢ'], ['ਟ', 'ਢ'], ['ਬ', 'ਭ'], ['ਪ', 'ਭ']];
   const LIGHT = new Set(['ੱ', 'ਂ', 'ੰ', '਼']);
   const unit = (w) => w.normalize('NFD').match(/.਼?/gu) || [];
   // (fixed in v2: the pairs are stored the same way they are looked up, so look-alike letters really cost half)
@@ -1159,6 +1161,8 @@ dialog .help > div { padding: 14px 16px 12px; }
     if (lang === 'pa' && R && R.isLatin(w)) return R.english(w).map((x) => ({ w: x, d: 0 }));
     const res = suggestNear(w, max, limit);
     if (lang !== 'pa' || !R) return res;
+    const tone = toneFix(w);
+    if (tone) return [{ w: tone, d: 0 }].concat(res.filter((r) => r.w !== tone)).slice(0, limit);
     const fix = R.nasalFix(w);
     if (!fix || ABBR.has(fix)) return res;
     if (known(fix)) return [{ w: fix, d: 0 }].concat(res.filter((r) => r.w !== fix)).slice(0, limit);
@@ -1186,8 +1190,18 @@ dialog .help > div { padding: 14px 16px 12px; }
   }
 
   // Optional: replace a word we don't know when exactly one known word is a single small slip away.
+  // A lost tone letter (ਹੰਜੂਆਂ for ਹੰਝੂਆਂ): fix it when exactly one tone spelling is a known word.
+  function toneFix(w, mine) {
+    if (lang !== 'pa' || !window.BoloRules || !isGur(w) || known(w, mine)) return null;
+    const c = [...new Set(window.BoloRules.toneVariants(w))].filter((v) => known(v, mine) && !ABBR.has(v));
+    return c.length === 1 ? c[0] : null;
+  }
   function autoFix(text) {
     text = N(text);
+    if (lang === 'pa' && $('tonefix').checked && hasVocab()) {
+      const m = mySet();
+      text = text.replace(WORD_RE, (w) => toneFix(w, m) || w);
+    }
     if (!$('autofix').checked || !hasVocab()) return text;
     const mine = mySet();
     return text.replace(WORD_RE, (w) => {
@@ -1321,6 +1335,8 @@ dialog .help > div { padding: 14px 16px 12px; }
   });
   ta.addEventListener('input', () => { if (!$('checkPanel').hidden) { clearTimeout(ta._ck); ta._ck = setTimeout(renderCheck, 600); } });
   $('autofix').checked = store.get('autofix', false);
+  $('tonefix').checked = store.get('tonefix', true);
+  $('tonefix').addEventListener('change', () => store.set('tonefix', $('tonefix').checked));
   // My words are shared with the Word panel (same keys): pick up changes it makes while this page is open.
   window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('bolo.myWords.')) { updateVocabStat(); if (!$('myPanel').hidden) fillMyWords(); } });
   $('autolearn').checked = store.get('autolearn', false);
