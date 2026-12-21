@@ -13,7 +13,7 @@ const out = path.resolve(args.includes('--out') ? args[args.indexOf('--out') + 1
 
 const SITE_FILES = [
   'index.html', 'taskpane.html', 'listen.html', 'commands.html',
-  'bridge.js', 'gurmukhi-rules.js', 'sw.js', 'mahan-kosh-words.js', 'punjabi-common-words.js', 'literary-words.js', 'manifest.xml', '.nojekyll',
+  'bridge.js', 'gurmukhi-rules.js', 'sw.js', 'mahan-kosh-words.js', 'punjabi-common-words.js', 'literary-words.js', 'classical-words.js', 'manifest.xml', '.nojekyll',
 ];
 const PAGES = ['index.html', 'taskpane.html', 'listen.html'];
 

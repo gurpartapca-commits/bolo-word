@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="2.5">
+<html lang="en" data-bolo-version="2.6">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -343,7 +343,7 @@ dialog .help > div { padding: 14px 16px 12px; }
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v2.5</span></div>
+    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v2.6</span></div>
     <div class="top-actions">
       <button class="chip-btn" id="historyBtn" type="button" title="Your earlier texts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span>
@@ -546,14 +546,14 @@ dialog .help > div { padding: 14px 16px 12px; }
   </dialog>
 
   <footer>
-    <div>Bolo Punjabi v2.5 · Your texts are saved only in this browser.</div>
+    <div>Bolo Punjabi v2.6 · Your texts are saved only in this browser.</div>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
-<script src="gurmukhi-rules.js?v=2.5"></script>
+<script src="gurmukhi-rules.js?v=2.6"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
@@ -1075,16 +1075,16 @@ dialog .help > div { padding: 14px 16px 12px; }
       sc.onload = () => ok(true); sc.onerror = () => ok(false);
       document.body.appendChild(sc);
     });
-    return Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js'), load('literary-words.js')]).then(([mkOk]) => {
+    return Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js'), load('literary-words.js'), load('classical-words.js')]).then(([mkOk]) => {
       MK_WORDS = (window.BOLO_VOCAB_PA || '').split(' ').filter(Boolean);
       const modern = (window.BOLO_VOCAB_PA_MODERN || '').split(' ').filter(Boolean);
       ABBR = new Set((window.BOLO_MK_ABBREVIATIONS || '').split(' ').filter(Boolean));
-      PA_WORDS = [...new Set([...modern, ...MK_WORDS, ...((window.BoloRules && window.BoloRules.DIALECT) || []), ...(window.BOLO_VOCAB_PA_LITERARY || '').split(' ').filter(Boolean)].map(N))];
+      PA_WORDS = [...new Set([...modern, ...MK_WORDS, ...((window.BoloRules && window.BoloRules.DIALECT) || []), ...(window.BOLO_VOCAB_PA_LITERARY || '').split(' ').filter(Boolean), ...(window.BOLO_VOCAB_PA_CLASSICAL || '').split(' ').filter(Boolean)].map(N))];
       MODERN_NEW = PA_WORDS.length - MK_WORDS.length;
       rank = new Map(PA_WORDS.map((w, i) => [w, i]));
       byLen = new Map();
       PA_WORDS.forEach((w) => { const n = [...w].length; if (!byLen.has(n)) byLen.set(n, []); byLen.get(n).push(w); });
-      delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_VOCAB_PA_LITERARY; delete window.BOLO_MK_ABBREVIATIONS;
+      delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_VOCAB_PA_LITERARY; delete window.BOLO_VOCAB_PA_CLASSICAL; delete window.BOLO_MK_ABBREVIATIONS;
       vocabState = mkOk ? 'ready' : 'failed';
       updateVocabStat();
       if (!$('checkPanel').hidden) renderCheck();
@@ -1201,7 +1201,7 @@ dialog .help > div { padding: 14px 16px 12px; }
     const n = myWords(lang).length;
     $('myCount').textContent = n;
     $('vocabStat').textContent = lang === 'pa'
-      ? (MK_WORDS.length ? `Based on Bhai Kahan Singh Nabha's Mahan Kosh (${MK_WORDS.length.toLocaleString()} words) + ${MODERN_NEW.toLocaleString()} modern, spoken and literary words + ${n} of yours`
+      ? (MK_WORDS.length ? `Based on Bhai Kahan Singh Nabha's Mahan Kosh (${MK_WORDS.length.toLocaleString()} words) + ${MODERN_NEW.toLocaleString()} modern, spoken, literary and Gurbani words + ${n} of yours`
         : vocabState === 'loading' ? `Loading Bhai Kahan Singh Nabha's Mahan Kosh… · ${n} of yours` : `Bhai Kahan Singh Nabha's Mahan Kosh didn't load · ${n} of your words`)
       : `${n} of your words for this language`;
     $('checkBtn').disabled = !hasVocab();
