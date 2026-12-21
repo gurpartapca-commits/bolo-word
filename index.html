@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="2.1">
+<html lang="en" data-bolo-version="2.2">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -342,7 +342,7 @@ dialog .help > div { padding: 14px 16px 12px; }
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v2.1</span></div>
+    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v2.2</span></div>
     <div class="top-actions">
       <button class="chip-btn" id="historyBtn" type="button" title="Your earlier texts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span>
@@ -516,7 +516,7 @@ dialog .help > div { padding: 14px 16px 12px; }
       </ul>
     </div>
   </section>
-      <p class="muted-note">Shortcuts: <kbd>Ctrl</kbd>+<kbd>M</kbd> start/stop · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copy all · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> undo last phrase. Your texts are kept only in this browser. Version 2.1.</p>
+      <p class="muted-note">Shortcuts: <kbd>Ctrl</kbd>+<kbd>M</kbd> start/stop · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copy all · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> undo last phrase. Your texts are kept only in this browser. Version 2.2.</p>
     </div>
   </dialog>
 
@@ -539,15 +539,15 @@ dialog .help > div { padding: 14px 16px 12px; }
   </dialog>
 
   <footer>
-    <div>Bolo Punjabi v2.1 · Your texts are saved only in this browser.</div>
+    <div>Bolo Punjabi v2.2 · Your texts are saved only in this browser.</div>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
-<script src="mahan-kosh-words.js?v=2.1"></script>
-<script src="punjabi-common-words.js?v=2.1"></script>
+<script src="mahan-kosh-words.js?v=2.2"></script>
+<script src="punjabi-common-words.js?v=2.2"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
@@ -1233,6 +1233,8 @@ dialog .help > div { padding: 14px 16px 12px; }
   });
   ta.addEventListener('input', () => { if (!$('checkPanel').hidden) { clearTimeout(ta._ck); ta._ck = setTimeout(renderCheck, 600); } });
   $('autofix').checked = store.get('autofix', false);
+  // My words are shared with the Word panel (same keys): pick up changes it makes while this page is open.
+  window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('bolo.myWords.')) { updateVocabStat(); if (!$('myPanel').hidden) fillMyWords(); } });
   $('autolearn').checked = store.get('autolearn', false);
   $('autolearn').addEventListener('change', () => store.set('autolearn', $('autolearn').checked));
   // Learn as you go: words you keep in text you copy or download are added to your words.
@@ -1465,6 +1467,8 @@ dialog .help > div { padding: 14px 16px 12px; }
   if (!curId) newEntry();
   if (draft) saveHistory();
   counts();
+  // index.html#test opens Test my setup straight away (the Word panel links here).
+  if (location.hash === '#test') setTimeout(openTest, 300);
   window.addEventListener('beforeunload', () => { if (wanted) stop(); saveHistory(); });
 })();
 </script>
