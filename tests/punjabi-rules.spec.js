@@ -1,0 +1,96 @@
+// Gurmukhi spelling rules (gurmukhi-rules.js), backup/restore, and the offline copy.
+import { test, expect } from '@playwright/test';
+import { FAKE_SPEECH, fakeOffice, offline, setText } from './helpers.js';
+
+// ਜ਼ਮੀਨ ਸ਼ਰੀਰ typed with one-character ਜ਼ / ਸ਼ (the Mahan Kosh stores them as letter + dot).
+const ONE_CHAR = '\u0A5B\u0A2E\u0A40\u0A28 \u0A36\u0A30\u0A40\u0A30';
+const TEXT = `${ONE_CHAR} ਥੋਡਾ ਬਾਹਲਾ ਸੀਗਾ ਮੈੰ ਮੁਂਡਾ phone time`;
+const nfc = (a) => a.map((s) => s.normalize('NFC'));
+
+async function check(page, where) {
+  if (where === 'web page') {
+    await offline(page);
+    await page.goto('index.html');
+    await expect(page.locator('#vocabStat')).toContainText('76,237');
+    await setText(page, '#transcript', TEXT);
+    await page.click('#checkBtn');
+    return '.chip:not(.add):not(.skip)';
+  }
+  await offline(page, fakeOffice({ platform: 'OfficeOnline' }));
+  await page.goto('taskpane.html');
+  await expect(page.locator('#vocabStat')).toContainText('76,237');
+  await page.evaluate((t) => { __doc.text = t; }, TEXT);
+  await page.click('#checkBtn');
+  return '.chip:not(.small)';
+}
+
+for (const where of ['web page', 'Word panel']) {
+  test(`${where}: both ways of typing ਸ਼ ਜ਼ are accepted, spoken forms are accepted, tippi/bindi and English words get suggestions`, async ({ page }) => {
+    const chips = await check(page, where);
+    // ਜ਼ਮੀਨ ਸ਼ਰੀਰ (one-character form) and ਥੋਡਾ ਬਾਹਲਾ ਸੀਗਾ are not flagged.
+    await expect(page.locator('#unknownList .w')).toHaveText(['ਮੈੰ', 'ਮੁਂਡਾ', 'phone', 'time']);
+    const row = (w) => page.locator('#unknownList li').filter({ has: page.locator('.w', { hasText: new RegExp('^' + w + '$') }) });
+    expect((await row('ਮੈੰ').locator(chips).allTextContents())[0]).toBe('ਮੈਂ');
+    expect((await row('ਮੁਂਡਾ').locator(chips).allTextContents())[0]).toBe('ਮੁੰਡਾ');
+    expect(await row('phone').locator(chips).allTextContents()).toEqual(nfc(['ਫ਼ੋਨ']));
+    expect(await row('time').locator(chips).allTextContents()).toEqual(nfc(['ਟਾਈਮ', 'ਸਮਾਂ']));
+  });
+}
+
+test('dictated text is stored in one standard form, and My words match either form', async ({ page, context }) => {
+  await context.grantPermissions(['microphone']);
+  await page.addInitScript(FAKE_SPEECH);
+  await offline(page);
+  await page.goto('index.html');
+  await expect(page.locator('#vocabStat')).toContainText('76,237');
+  await setText(page, '#transcript', '');
+  await page.click('#mic');
+  await page.evaluate((t) => __say(t), ONE_CHAR);
+  await expect(page.locator('#transcript')).toHaveValue(/ਮੀਨ/);
+  const v = await page.locator('#transcript').inputValue();
+  expect(v).toBe(v.normalize('NFC'));
+  expect(v).not.toMatch(/[\u0A36\u0A5B]/);
+});
+
+test('web page: Back up everything, then Restore merges words and History back', async ({ page }) => {
+  await offline(page);
+  await page.goto('index.html');
+  await page.evaluate(() => {
+    localStorage.setItem('bolo.myWords.pa', JSON.stringify(['ਹਰਪ੍ਰੀਤ', 'ਬਰੈਂਪਟਨ']));
+    localStorage.setItem('bolo.history', JSON.stringify([{ id: 'hx1', t: 1700000000000, text: 'ਪੁਰਾਣੀ ਲਿਖਤ', lang: 'pa' }]));
+  });
+  await page.reload();
+  await page.click('#myWordsBtn');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#backupBtn')]);
+  expect(dl.suggestedFilename()).toMatch(/^bolo-backup-\d{4}-\d\d-\d\d\.json$/);
+  const file = await dl.path();
+
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('bolo.myWords.pa', JSON.stringify(['ਟੋਰਾਂਟੋ'])); });
+  await page.reload();
+  await page.click('#myWordsBtn');
+  await page.setInputFiles('#restoreFile', file);
+  await expect(page.locator('.toast').last()).toContainText('Restored: 2 new words, 1 History entry');
+  const words = await page.evaluate(() => JSON.parse(localStorage.getItem('bolo.myWords.pa')));
+  expect(words.sort()).toEqual(['ਹਰਪ੍ਰੀਤ', 'ਟੋਰਾਂਟੋ', 'ਬਰੈਂਪਟਨ'].sort());
+  const hist = await page.evaluate(() => JSON.parse(localStorage.getItem('bolo.history')));
+  expect(hist.map((h) => h.id)).toContain('hx1');
+
+  await page.setInputFiles('#restoreFile', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
+  await expect(page.locator('.toast').last()).toContainText('isn’t a Bolo backup file');
+});
+
+test.describe('offline copy', () => {
+  test.use({ serviceWorkers: 'allow' });
+  test('web page and dictionary open without internet once visited', async ({ page, context }) => {
+    await offline(page);
+    await page.goto('index.html');
+    await expect(page.locator('#vocabStat')).toContainText('76,237');
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.reload();                                   // now the page is controlled by the offline helper
+    await expect(page.locator('#vocabStat')).toContainText('76,237');
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('#vocabStat')).toContainText("Based on Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words)");
+    await context.setOffline(false);
+  });
+});

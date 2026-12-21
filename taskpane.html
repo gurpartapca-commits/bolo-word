@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en" data-bolo-version="2.2">
+<html lang="en" data-bolo-version="2.3">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Bolo Punjabi</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="bridge.js?v=2.2"></script>
+<script src="bridge.js?v=2.3"></script>
+<script src="gurmukhi-rules.js?v=2.3"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- Hindi and Urdu fonts load only when you switch to those languages. -->
@@ -325,7 +326,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <li>Check names, numbers and English words afterwards.</li>
       <li><kbd>Ctrl</kbd>+<kbd>M</kbd> starts or stops while this panel is focused.</li>
     </ul>
-    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v2.2</p>
+    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v2.3</p>
   </details>
 </div>
 
@@ -965,6 +966,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   let PA_WORDS = [], rank = new Map(), byLen = new Map(), MK_COUNT = 0, MODERN_NEW = 0, ABBR = new Set();
   const WORD_RE = /[ਁ-ੵ]+|[\p{L}\p{M}]+/gu;
   const isGur = (w) => /^[ਁ-ੵ]+$/.test(w);
+  const N = (w) => (window.BoloRules ? window.BoloRules.norm(w) : w);
 
   function loadVocab() {
     if (loadVocab.p) return loadVocab.p;
@@ -978,7 +980,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       const mk = (window.BOLO_VOCAB_PA || '').split(' ').filter(Boolean);
       const modern = (window.BOLO_VOCAB_PA_MODERN || '').split(' ').filter(Boolean);
       // Modern words first, so suggestions prefer modern spellings.
-      PA_WORDS = [...new Set([...modern, ...mk])];
+      PA_WORDS = [...new Set([...modern, ...mk, ...((window.BoloRules && window.BoloRules.DIALECT) || [])].map(N))];
       MK_COUNT = mk.length; MODERN_NEW = PA_WORDS.length - mk.length;
       rank = new Map(PA_WORDS.map((w, i) => [w, i]));
       byLen = new Map();
@@ -1004,14 +1006,14 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     return readShared(l);
   }
   function setMyWords(list, l = lang) {
-    const tidy = [...new Set(list.map((w) => w.trim()).filter(Boolean))];
+    const tidy = [...new Set(list.map((w) => N(w.trim())).filter(Boolean))];
     writeShared(l, tidy);
     updateVocabStat();
     return tidy;
   }
   window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('bolo.myWords.')) { fillMyWords(); updateVocabStat(); } });
   const mySet = () => new Set(myWords());
-  const known = (w, mine = mySet()) => mine.has(w) || (lang === 'pa' && rank.has(w)) || /^[\d੦-੯]+$/.test(w);
+  const known = (w, mine = mySet()) => mine.has(w) || mine.has(N(w)) || (lang === 'pa' && rank.has(N(w))) || /^[\d੦-੯]+$/.test(w);
   const hasVocab = () => (lang === 'pa' && PA_WORDS.length > 0) || myWords().length > 0;
 
   // Of the recogniser's guesses, keep the one whose words we know best.
@@ -1055,7 +1057,20 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     }
     return prev[B.length];
   }
+
+  // Rules from gurmukhi-rules.js: English words get a Gurmukhi spelling; a tippi/bindi slip gets the
+  // rule-following spelling first when that spelling is a known word (only ever a suggestion).
   function suggest(w, max = 2, limit = 3) {
+    const R = window.BoloRules;
+    if (lang === 'pa' && R && R.isLatin(w)) return R.english(w).map((x) => ({ w: x, d: 0 }));
+    const res = suggestNear(w, max, limit);
+    if (lang !== 'pa' || !R) return res;
+    const fix = R.nasalFix(w);
+    if (!fix || ABBR.has(fix)) return res;
+    if (known(fix)) return [{ w: fix, d: 0 }].concat(res.filter((r) => r.w !== fix)).slice(0, limit);
+    return res.length < limit && !res.some((r) => r.w === fix) ? res.concat({ w: fix, d: max }) : res;
+  }
+  function suggestNear(w, max = 2, limit = 3) {
     const pool = [], mine = myWords(), n = [...w].length, W = unit(w);
     const cands = mine.concat(lang === 'pa' ? [].concat(...[-2, -1, 0, 1, 2].map((d) => byLen.get(n + d) || [])) : []);
     for (const c of cands) {
@@ -1074,6 +1089,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   }
   // Optional: replace an unknown word when exactly one known word is a single small slip away.
   function autoFix(text) {
+    text = N(text);
     if (!$('autofix').checked || !hasVocab()) return text;
     const mine = mySet();
     return text.replace(WORD_RE, (w) => {
@@ -1149,7 +1165,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       const text = await readCheckText();
       const mine = mySet(), seen = new Map();
       for (const w of text.match(WORD_RE) || []) {
-        if (lang === 'pa' && !isGur(w)) continue;
+        if (lang === 'pa' && !isGur(w) && !(window.BoloRules && window.BoloRules.isLatin(w))) continue;
         if (!known(w, mine) && !ignored.has(w)) seen.set(w, (seen.get(w) || 0) + 1);
       }
       lastUnknown = [...seen];
