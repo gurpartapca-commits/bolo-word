@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="en" data-bolo-version="2.1">
+<html lang="en" data-bolo-version="2.2">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Bolo Punjabi</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="bridge.js?v=2.1"></script>
+<script src="bridge.js?v=2.2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Gurmukhi&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap" />
+<!-- Hindi and Urdu fonts load only when you switch to those languages. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Gurmukhi&family=Noto+Sans+Gurmukhi:wght@400;600&display=swap" />
 <style>
 /* Built to sit beside a Word document: Word's own UI font and neutrals, one magenta accent (phulkari thread), nothing wider than the pane. */
 :root {
@@ -98,6 +99,13 @@ button { cursor: pointer; }
 .banner .diag code { display: block; margin-top: 4px; font: 11px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; user-select: all; }
 .azure input { border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius); padding: 6px 8px; width: 100%; }
 .azure .row { margin-top: 2px; }
+.update { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 11px; border-radius: var(--radius); background: var(--accent-soft); font-size: 12.5px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.steps li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; align-items: start; padding: 7px 8px; border-radius: var(--radius); background: var(--soft); }
+.steps .ic { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--panel); color: var(--muted); }
+.steps li.ok .ic { color: #1b8a5a; } .steps li.bad .ic { color: var(--accent); } .steps li.warn .ic, .steps li.run .ic { color: var(--live); }
+.steps b { display: block; font-size: 13px; } .steps .msg { color: var(--muted); font-size: 12px; }
+.meter { height: 5px; border-radius: 3px; background: var(--panel); overflow: hidden; margin-top: 5px; } .meter i { display: block; height: 100%; width: 0; background: #1b8a5a; }
 .usingwin { font-size: 12px; color: var(--muted); text-align: center; margin: -6px 14px 12px; }
 
 /* mode switch */
@@ -189,6 +197,8 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     </div>
   </div>
 
+  <div class="update" id="updateNote" hidden><span>Bolo has been updated.</span><button class="btn primary" type="button" id="updateBtn">Reload panel</button></div>
+
   <section class="card" id="state" aria-label="Dictation">
     <div class="microw">
       <button class="mic" id="mic" type="button" aria-pressed="false" aria-label="Start speaking" disabled>
@@ -202,7 +212,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     </div>
     <div class="banner" id="banner" role="alert" hidden>
       <div id="bannerText"></div>
-      <div class="acts"><button class="btn primary" type="button" id="winBtn" hidden>Use a listening window</button><button class="btn primary" type="button" id="linkBtn" hidden>Listen through my browser</button><button class="btn" type="button" id="azSetupBtn" hidden>Set up Azure speech</button><button class="btn" type="button" id="retryBtn">Try again</button><button class="btn" type="button" id="webBtn">Open Bolo in browser</button></div>
+      <div class="acts"><button class="btn primary" type="button" id="winBtn" hidden>Use a listening window</button><button class="btn primary" type="button" id="linkBtn" hidden>Listen through my browser</button><button class="btn" type="button" id="azSetupBtn" hidden>Set up Azure speech</button><button class="btn" type="button" id="retryBtn">Try again</button><button class="btn" type="button" id="testBannerBtn">Test my setup</button><button class="btn" type="button" id="webBtn">Open Bolo in browser</button></div>
       <details class="diag"><summary>Details</summary><code id="diag"></code></details>
     </div>
     <div class="hearing" id="hearing" data-empty="What you're saying shows here first." aria-live="off"></div>
@@ -256,6 +266,15 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     </div>
   </section>
 
+  <details id="testBox">
+    <summary>Test my setup</summary>
+    <div class="fields">
+      <p class="note">Checks each part in turn. When asked, say a short sentence in the selected language.</p>
+      <ol class="steps" id="testSteps"></ol>
+      <div class="row"><button class="btn primary" type="button" id="testRun">Start the test</button></div>
+    </div>
+  </details>
+
   <details id="settings">
     <summary>Settings</summary>
     <div class="fields">
@@ -270,6 +289,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <label class="toggle" id="numeralsWrap"><input type="checkbox" id="numerals" /> Gurmukhi numerals <span lang="pa">(੧੨੩)</span></label>
       <label class="toggle"><input type="checkbox" id="spoken" checked /> Spoken punctuation</label>
       <label class="toggle"><input type="checkbox" id="autofix" /> Fix one-letter slips automatically while I speak</label>
+      <label class="toggle" id="fillersWrap"><input type="checkbox" id="fillers" checked /> Remove filler words (um, uh)</label>
       <div class="field azure" id="azureBox">
         <label for="azKey">Azure Speech (for the Word app)</label>
         <p class="note">The Word app on a computer has no speech service of its own. Add a Microsoft Azure Speech key and Bolo listens directly here. Kept only on this computer.</p>
@@ -287,7 +307,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   <details id="myWordsBox">
     <summary>My words <span class="pill" id="myCount">0</span></summary>
     <div class="fields">
-      <p class="note">Names, places and terms you use often. They're preferred when the recogniser is unsure and never flagged by the check. Saved on this computer.</p>
+      <p class="note">Names, places and terms you use often. They're preferred when the recogniser is unsure and never flagged by the check. Shared with the Bolo web page on this computer.</p>
       <textarea id="myWordsText" rows="5" spellcheck="false" lang="pa" placeholder="ਹਰਪ੍ਰੀਤ&#10;ਟੋਰਾਂਟੋ&#10;ਬਰੈਂਪਟਨ" aria-label="My words, one per line"></textarea>
       <div class="row">
         <button class="btn primary" type="button" id="saveWords">Save</button>
@@ -305,7 +325,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <li>Check names, numbers and English words afterwards.</li>
       <li><kbd>Ctrl</kbd>+<kbd>M</kbd> starts or stops while this panel is focused.</li>
     </ul>
-    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v2.1</p>
+    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v2.2</p>
   </details>
 </div>
 
@@ -362,7 +382,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   // ================= elements & saved settings =================
   const $ = (id) => document.getElementById(id);
   const mic = $('mic'), hearing = $('hearing'), draft = $('draft'), fontSel = $('font');
-  const numerals = $('numerals'), spoken = $('spoken'), enVariant = $('enVariant');
+  const numerals = $('numerals'), spoken = $('spoken'), enVariant = $('enVariant'), fillers = $('fillers');
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem('bolo.word2.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -373,18 +393,29 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   let mode = store.get('mode', 'live');
   numerals.checked = store.get('numerals', false);
   spoken.checked = store.get('spoken', true);
+  fillers.checked = store.get('fillers', true);
   enVariant.value = store.get('enVariant', 'en-IN');
   draft.value = store.get('draft', '');
   const L = () => LANGS[lang];
   const codes = () => (lang === 'en' ? [enVariant.value] : L().codes);
 
   // ================= rendering =================
+  const extraFonts = { hi: 'Noto+Sans+Devanagari:wght@400;600', ur: 'Noto+Naskh+Arabic:wght@400;600' }, fontDone = new Set();
+  function ensureScriptFont() {
+    const fam = extraFonts[lang];
+    if (!fam || fontDone.has(fam)) return;
+    fontDone.add(fam);
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + fam + '&display=swap';
+    document.head.appendChild(l);
+  }
   function renderLang() {
+    ensureScriptFont();
     document.querySelectorAll('#langs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     hearing.dir = draft.dir = L().dir;
     hearing.lang = draft.lang = L().html;
     $('numeralsWrap').hidden = lang !== 'pa';
-    $('enVariantWrap').hidden = lang !== 'en';
+    $('enVariantWrap').hidden = $('fillersWrap').hidden = lang !== 'en';
     draft.placeholder = { pa: 'ਇੱਥੇ ਬੋਲੋ, ਸੋਧੋ, ਫਿਰ ਦਸਤਾਵੇਜ਼ ਵਿੱਚ ਪਾਓ…', hi: 'यहाँ बोलें, सुधारें, फिर दस्तावेज़ में डालें…', ur: 'یہاں بولیں، درست کریں، پھر دستاویز میں ڈالیں…', en: 'Speak here, fix it up, then insert it…' }[lang];
 
     // fonts
@@ -441,6 +472,9 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
         for (const w of words)
           s = s.replace(new RegExp('\\s*' + esc(w) + '(?=\\s|$)', lang === 'en' ? 'gi' : 'g'), mark);
       s = s.replace(/[ \t]+([।,?!.۔،؟])/g, '$1').replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{2,}/g, '\n');
+    }
+    if (lang === 'en' && fillers.checked) {
+      s = s.replace(/(^|\s)(?:um+|uh+|uhm+|erm+|hmm+|ah+)[,.]?(?=\s|$)/gi, '$1').replace(/[ \t]{2,}/g, ' ').trim();
     }
     if (lang === 'pa' && numerals.checked) s = s.replace(/[0-9]/g, (d) => GUR[+d]);
     return s;
@@ -511,9 +545,22 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     })).catch(() => toast('That text was already changed, so it can’t be undone from here. Use Word’s Undo (Ctrl+Z).'));
   }
 
+  // Every finished phrase, from any way of listening, goes through here.
+  let spokenWords = 0, spokenMs = 0;
+  function placeSpoken(text) {
+    if (!text) return;
+    spokenWords += wordsIn(text);
+    if (mode === 'live') insertIntoWord(text); else addToDraft(text);
+    refreshLive();
+  }
+  function paceText() {
+    const mins = (spokenMs + (wanted && t0 && $('timer').textContent ? Date.now() - t0 : 0)) / 60000;
+    return spokenWords >= 10 && mins >= 0.25 ? ` · ${Math.round(spokenWords / mins)} words/min` : '';
+  }
   function refreshLive() {
     $('undoBtn').disabled = !undoStack.length;
-    $('tally').textContent = added ? `${added} word${added === 1 ? '' : 's'} added` : '';
+    $('tally').textContent = added ? `${added} word${added === 1 ? '' : 's'} added${paceText()}` : '';
+    if (typeof draftCount === 'function') draftCount();
   }
 
   // ================= draft mode =================
@@ -528,7 +575,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     draft.setSelectionRange(pos, pos);
     onDraft();
   }
-  function draftCount() { const n = wordsIn(draft.value); $('draftCount').textContent = n ? `${n} word${n === 1 ? '' : 's'}` : ''; }
+  function draftCount() { const n = wordsIn(draft.value); $('draftCount').textContent = n ? `${n} word${n === 1 ? '' : 's'}${paceText()}` : ''; }
   let saveT;
   function onDraft() { draftCount(); clearTimeout(saveT); saveT = setTimeout(() => store.set('draft', draft.value), 300); }
   draft.addEventListener('input', onDraft);
@@ -626,7 +673,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
         let m; try { m = JSON.parse(arg.message); } catch { return; }
         if (m.t === 'final') {
           const text = autoFix(clean(bestAlternative(m.alts.map((t) => ({ transcript: t })))));
-          if (mode === 'live') insertIntoWord(text); else addToDraft(text);
+          placeSpoken(text);
           hearing.textContent = '';
         } else if (m.t === 'interim') hearing.textContent = m.text;
         else if (m.t === 'stop') closeListenWindow();
@@ -688,7 +735,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
         heard = true; netFails = 0;
         if (res.isFinal) {
           const text = autoFix(clean(bestAlternative(res)));
-          if (mode === 'live') insertIntoWord(text); else addToDraft(text);
+          placeSpoken(text);
         } else interim += res[0].transcript;
       }
       hearing.textContent = interim;
@@ -716,11 +763,14 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   }
 
   function stopUi() {
+    if (t0 && $('timer').textContent) spokenMs += Date.now() - t0;
+    t0 = 0;
     wanted = false;
     $('state').classList.remove('listening');
     mic.setAttribute('aria-pressed', 'false'); mic.setAttribute('aria-label', 'Start speaking');
     clearInterval(tick); $('timer').textContent = '';
     setStatus('Ready', idleHint());
+    refreshLive();
   }
 
   async function start() {
@@ -767,7 +817,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   function onLinkMessage(m) {
     if (m.t === 'final') {
       const text = autoFix(clean(bestAlternative(m.alts.map((t) => ({ transcript: t })))));
-      if (mode === 'live') insertIntoWord(text); else addToDraft(text);
+      placeSpoken(text);
       hearing.textContent = '';
     } else if (m.t === 'interim') hearing.textContent = m.text;
     else if (m.t === 'state' && m.on) {
@@ -850,7 +900,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       let alts = [e.result.text];
       try { const j = JSON.parse(e.result.json); if (j.NBest && j.NBest.length) alts = j.NBest.map((n) => n.Display || n.Lexical).filter(Boolean); } catch {}
       const text = autoFix(clean(bestAlternative(alts.map((t) => ({ transcript: t })))));
-      if (mode === 'live') insertIntoWord(text); else addToDraft(text);
+      placeSpoken(text);
     };
     r.canceled = (s, e) => {
       if (e.reason !== S.CancellationReason.Error) return;
@@ -912,7 +962,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   // (mahan-kosh-words.js), plus modern everyday words (punjabi-common-words.js) so spellings like
   // ਗਿਆ or ਸੁਣਿਆ aren't flagged. Both load after the panel opens so it starts quickly.
   const VERSION = document.documentElement.dataset.boloVersion || '';
-  let PA_WORDS = [], rank = new Map(), byLen = new Map(), MK_COUNT = 0, MODERN_NEW = 0;
+  let PA_WORDS = [], rank = new Map(), byLen = new Map(), MK_COUNT = 0, MODERN_NEW = 0, ABBR = new Set();
   const WORD_RE = /[ਁ-ੵ]+|[\p{L}\p{M}]+/gu;
   const isGur = (w) => /^[ਁ-ੵ]+$/.test(w);
 
@@ -933,19 +983,33 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       rank = new Map(PA_WORDS.map((w, i) => [w, i]));
       byLen = new Map();
       PA_WORDS.forEach((w) => { const n = [...w].length; if (!byLen.has(n)) byLen.set(n, []); byLen.get(n).push(w); });
-      delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN;
+      ABBR = new Set((window.BOLO_MK_ABBREVIATIONS || '').split(' ').filter(Boolean));
+      delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_MK_ABBREVIATIONS;
       updateVocabStat(!mkOk); return mkOk;
     });
     return loadVocab.p;
   }
 
-  const myWords = (l = lang) => store.get('myWords.' + l, []);
+  // My words are shared with the Bolo web page (same site, same keys: bolo.myWords.pa and so on).
+  const sharedKey = (l) => 'bolo.myWords.' + (l === 'en' ? (enVariant.value === 'en-US' ? 'en-US' : 'en-IN') : l);
+  const readShared = (l) => { try { return JSON.parse(localStorage.getItem(sharedKey(l)) || '[]') || []; } catch { return []; } };
+  const writeShared = (l, list) => { try { localStorage.setItem(sharedKey(l), JSON.stringify(list)); } catch {} };
+  function myWords(l = lang) {
+    // Words saved by earlier panel versions move into the shared list once.
+    const old = store.get('myWords.' + l, null);
+    if (Array.isArray(old)) {
+      writeShared(l, [...new Set([...readShared(l), ...old])]);
+      try { localStorage.removeItem('bolo.word2.myWords.' + l); } catch {}
+    }
+    return readShared(l);
+  }
   function setMyWords(list, l = lang) {
     const tidy = [...new Set(list.map((w) => w.trim()).filter(Boolean))];
-    store.set('myWords.' + l, tidy);
+    writeShared(l, tidy);
     updateVocabStat();
     return tidy;
   }
+  window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('bolo.myWords.')) { fillMyWords(); updateVocabStat(); } });
   const mySet = () => new Set(myWords());
   const known = (w, mine = mySet()) => mine.has(w) || (lang === 'pa' && rank.has(w)) || /^[\d੦-੯]+$/.test(w);
   const hasVocab = () => (lang === 'pa' && PA_WORDS.length > 0) || myWords().length > 0;
@@ -996,6 +1060,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     const cands = mine.concat(lang === 'pa' ? [].concat(...[-2, -1, 0, 1, 2].map((d) => byLen.get(n + d) || [])) : []);
     for (const c of cands) {
       if (c === w) continue;
+      if (ABBR.has(c) && !mine.includes(c)) continue;   // ਸੰ, ਵਿ, ਕ੍ਰਿ… are Mahan Kosh labels, not replacements
       const C = unit(c);
       if (Math.abs(C.length - W.length) > max * 2) continue;
       let shared = 0; const left = W.slice();
@@ -1193,7 +1258,114 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   enVariant.addEventListener('change', () => { store.set('enVariant', enVariant.value); if (wanted) { stop(); setTimeout(start, 300); } });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'm') { e.preventDefault(); toggle(); }
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); }
   });
+  fillers.addEventListener('change', () => store.set('fillers', fillers.checked));
+
+  // ================= test my setup =================
+  let testing = false;
+  const STEPS = [['speech', 'Speech service is available'], ['mic', 'Microphone is allowed'], ['level', 'Microphone hears you'], ['service', 'Speech service understands you']];
+  function step(id, state, msg) {
+    const li = document.querySelector(`#testSteps li[data-id="${id}"]`); if (!li) return;
+    li.className = state; li.querySelector('.ic').textContent = { ok: '✓', bad: '✕', warn: '!', run: '…', skip: '–' }[state] || '';
+    if (msg !== undefined) li.querySelector('.msg').textContent = msg;
+  }
+  function resetSteps() {
+    const ol = $('testSteps'); ol.innerHTML = '';
+    for (const [id, name] of STEPS) {
+      const li = document.createElement('li'); li.dataset.id = id;
+      li.innerHTML = '<span class="ic"></span><div><b></b><div class="msg"></div></div>';
+      li.querySelector('b').textContent = name; ol.append(li);
+    }
+  }
+  function openTest() { if (wanted) stop(); showBanner(''); resetSteps(); $('testBox').open = true; $('testBox').scrollIntoView({ block: 'start' }); }
+  async function runTest() {
+    if (testing) return;
+    if (wanted) stop();
+    testing = true; resetSteps(); $('testRun').disabled = true; $('testRun').textContent = 'Testing…';
+    const done = () => { testing = false; $('testRun').disabled = false; $('testRun').textContent = 'Test again'; };
+    const skipRest = (from, why) => { let on = false; for (const [id] of STEPS) { if (id === from) on = true; if (on) step(id, 'skip', why); } };
+    // 1. where the listening happens
+    if (azureCfg()) { step('speech', 'ok', 'Using your Azure Speech key.'); }
+    else if (onWindowsApp()) {
+      step('speech', 'warn', 'The Word app has no speech service of its own, so Bolo listens in a browser tab (use Microsoft Edge). The rest of the test runs there: it just opened in your browser.');
+      skipRest('mic', 'Checked in the browser instead.');
+      const testUrl = new URL('index.html#test', location.href).href;
+      try { Office.context.ui.openBrowserWindow(testUrl); } catch { window.open(testUrl, '_blank'); }
+      return done();
+    } else if (!SR) { step('speech', 'bad', HELP.unsupported); skipRest('mic', ''); return done(); }
+    else step('speech', 'ok', 'This copy of Word can turn speech into text.');
+    // 2. microphone permission (Word's and the browser's)
+    step('mic', 'run', 'Asking for the microphone… choose Allow if asked.');
+    const m = await ensureMic();
+    if (m === 'reloading') return;
+    if (m !== 'ok') {
+      step('mic', 'bad', m === 'nomic' ? HELP.nomic : 'Word isn’t letting this panel use the microphone. Press the mic and choose “Use a listening window”, which works around this.');
+      skipRest('level', ''); return done();
+    }
+    step('mic', 'ok', 'Allowed.');
+    // 3. sound level
+    step('level', 'run', 'Say something now…');
+    let peak = 0, stream = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const meter = document.createElement('div'); meter.className = 'meter'; meter.innerHTML = '<i></i>';
+      document.querySelector('#testSteps li[data-id="level"] .msg').after(meter);
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize), t1 = Date.now();
+      await new Promise((ok) => { const tk = () => { an.getFloatTimeDomainData(buf); let q = 0; for (const v of buf) q += v * v; const rms = Math.sqrt(q / buf.length); peak = Math.max(peak, rms); meter.firstChild.style.width = Math.min(100, rms * 400) + '%'; if (Date.now() - t1 > 3500 || peak > 0.08) return ok(); requestAnimationFrame(tk); }; tk(); });
+      ac.close();
+    } catch {}
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    if (peak < 0.01) step('level', 'bad', 'The microphone is silent. Check it isn’t muted and that Windows uses the right one (Settings → System → Sound → Input).');
+    else step('level', peak < 0.03 ? 'warn' : 'ok', peak < 0.03 ? 'Very quiet. Move closer or turn the microphone up.' : 'Hearing you clearly.');
+    // 4. the speech service itself
+    if (azureCfg()) { step('service', 'ok', 'Azure was checked when you saved the key. Press the mic to speak.'); return done(); }
+    step('service', 'run', `Say a short sentence in ${L().name}…`);
+    const result = await new Promise((ok) => {
+      let fin = false, idx = 0, r;
+      const finish = (v) => { if (fin) return; fin = true; try { r && r.abort(); } catch {} ok(v); };
+      const go = () => {
+        r = new SR(); r.lang = codes()[idx] || codes()[0]; r.interimResults = true; r.continuous = true;
+        r.onresult = (e) => { const t = Array.from(e.results).map((x) => x[0].transcript).join(' ').trim(); if (t) finish({ ok: true, text: t }); };
+        r.onerror = (e) => {
+          if (e.error === 'no-speech' || e.error === 'aborted') return;
+          if ((e.error === 'network' || e.error === 'language-not-supported') && idx < codes().length - 1) { idx++; try { r.abort(); } catch {} setTimeout(go, 200); return; }
+          finish({ ok: false, error: e.error });
+        };
+        r.onend = () => { if (!fin) setTimeout(() => finish({ ok: false, error: 'silence' }), 50); };
+        try { r.start(); } catch { finish({ ok: false, error: 'start' }); }
+      };
+      go(); setTimeout(() => finish({ ok: false, error: 'timeout' }), 12000);
+    });
+    if (result.ok) step('service', 'ok', 'Heard: “' + result.text + '”. Everything works.');
+    else step('service', ['silence', 'timeout'].includes(result.error) ? 'warn' : 'bad', {
+      network: 'Couldn’t reach the speech service. Check the internet connection, VPN or firewall. Word in Microsoft Edge works best.',
+      'not-allowed': 'The microphone was blocked for speech. Press the mic and choose “Use a listening window”.',
+      'language-not-supported': HELP.lang,
+      silence: 'The service started but heard no words. Speak right after pressing Start.',
+      timeout: 'No words came back in 12 seconds. Speak right after pressing Start; if it still fails, reload Word.'
+    }[result.error] || 'Stopped with “' + result.error + '”. Reload Word and test again.');
+    done();
+  }
+  $('testRun').addEventListener('click', runTest);
+  $('testBannerBtn').addEventListener('click', openTest);
+  $('testBox').addEventListener('toggle', () => { if ($('testBox').open && !$('testSteps').children.length) resetSteps(); });
+
+  // ================= new version notice =================
+  let lastCheck = 0;
+  async function checkUpdate() {
+    if (!/^https?:$/.test(location.protocol) || Date.now() - lastCheck < 10 * 60 * 1000) return;
+    lastCheck = Date.now();
+    try {
+      const r = await fetch(new URL('taskpane.html', location.href).href, { cache: 'no-store' });
+      const m = (await r.text()).match(/data-bolo-version="([^"]+)"/);
+      if (m && VERSION && m[1] !== VERSION) $('updateNote').hidden = false;
+    } catch {}
+  }
+  $('updateBtn').addEventListener('click', () => { if (wanted) stop(); location.reload(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 
   // ================= start up =================
   // follow Word's own light/dark theme when it tells us
@@ -1212,6 +1384,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   Office.onReady((info) => {
     followWordTheme();
     loadVocab();
+    setTimeout(checkUpdate, 4000);
     if (info.host !== Office.HostType.Word) {
       setStatus('Open this inside Word', 'This panel works in Microsoft Word.');
       return;

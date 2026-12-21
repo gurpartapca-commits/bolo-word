@@ -99,3 +99,73 @@ test.describe('Word app on Windows', () => {
     await expect(page.locator('#status')).toContainText('Opening Bolo in your browser');
   });
 });
+
+test.describe('panel 2.2 additions', () => {
+  test.beforeEach(async ({ page, context }) => openPanel(page, context, { platform: 'OfficeOnline' }));
+
+  test('English: filler words removed', async ({ page }) => {
+    await page.click('#langs button[data-lang="en"]');
+    await listen(page);
+    await page.evaluate(() => __say('um hello uh there'));
+    await expect.poll(() => doc(page)).toBe('Hello there');
+  });
+
+  test('Ctrl+Shift+Z undoes the last phrase', async ({ page }) => {
+    await listen(page);
+    await page.evaluate(() => { __say('ਪਹਿਲੀ ਗੱਲ'); __say('ਗਲਤ'); });
+    await expect.poll(() => doc(page)).toBe('ਪਹਿਲੀ ਗੱਲ ਗਲਤ');
+    await page.click('#mic');
+    await page.keyboard.press('Control+Shift+Z');
+    await expect.poll(() => doc(page)).toBe('ਪਹਿਲੀ ਗੱਲ');
+  });
+
+  test('speaking pace is shown', async ({ page }) => {
+    await listen(page);
+    await page.evaluate(() => __say('ਇੱਕ ਦੋ ਤਿੰਨ ਚਾਰ ਪੰਜ ਛੇ ਸੱਤ ਅੱਠ ਨੌਂ ਦਸ ਗਿਆਰਾਂ ਬਾਰਾਂ'));
+    await page.waitForTimeout(16_000);
+    await page.click('#mic');
+    await expect(page.locator('#tally')).toContainText('words/min');
+  });
+
+  test('My words are shared with the web page, and old panel words carry over', async ({ page, context }) => {
+    await page.evaluate(() => localStorage.setItem('bolo.word2.myWords.pa', JSON.stringify(['ਪੁਰਾਣਾਸ਼ਬਦ'])));
+    await page.reload();
+    await expect(page.locator('#myCount')).toHaveText('1');
+    expect(await page.evaluate(() => localStorage.getItem('bolo.myWords.pa'))).toContain('ਪੁਰਾਣਾਸ਼ਬਦ');
+    const web = await context.newPage();
+    await offline(web);
+    await web.goto('index.html');
+    await web.click('#myWordsBtn');
+    await expect(web.locator('#myWordsText')).toHaveValue('ਪੁਰਾਣਾਸ਼ਬਦ');      // the page sees the panel's word
+    await web.fill('#myWordsText', 'ਪੁਰਾਣਾਸ਼ਬਦ\nਹਰਪ੍ਰੀਤ');
+    await web.click('#saveWords');
+    await expect(page.locator('#myCount')).toHaveText('2');               // and the panel sees the page's, live
+  });
+
+  test('Test my setup checks speech, microphone, sound and the service', async ({ page }) => {
+    await page.evaluate(() => { window.__autoSay = 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ'; });
+    await page.click('#testBox summary');
+    await page.click('#testRun');
+    await expect(page.locator('#testSteps li[data-id="service"]')).toHaveClass(/ok|warn|bad/, { timeout: 20_000 });
+    for (const id of ['speech', 'mic', 'level', 'service']) await expect(page.locator(`#testSteps li[data-id="${id}"]`)).toHaveClass(/ok|warn/);
+    await expect(page.locator('#testSteps li[data-id="service"] .msg')).toContainText('ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ');
+  });
+
+  test('a newer published panel shows the reload notice', async ({ page }) => {
+    const live = await page.evaluate(() => document.documentElement.dataset.boloVersion);
+    await expect(page.locator('#updateNote')).toBeHidden();
+    await page.route('**/taskpane.html', async (route) => {
+      const res = await route.fetch();
+      route.fulfill({ response: res, body: (await res.text()).replace(`data-bolo-version="${live}"`, 'data-bolo-version="99.0+newer"') });
+    });
+    await expect(page.locator('#updateNote')).toBeVisible({ timeout: 8_000 });
+  });
+});
+
+test('Word app: Test my setup hands over to the web page in the browser', async ({ page, context }) => {
+  await openPanel(page, context, { platform: 'PC' });
+  await page.click('#testBox summary');
+  await page.click('#testRun');
+  await expect(page.locator('#testSteps li[data-id="speech"]')).toHaveClass(/warn/);
+  expect(await page.evaluate(() => window.__opened)).toMatch(/index\.html#test$/);
+});
