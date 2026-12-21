@@ -1075,16 +1075,16 @@ dialog .help > div { padding: 14px 16px 12px; }
       sc.onload = () => ok(true); sc.onerror = () => ok(false);
       document.body.appendChild(sc);
     });
-    return Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js')]).then(([mkOk]) => {
+    return Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js'), load('literary-words.js')]).then(([mkOk]) => {
       MK_WORDS = (window.BOLO_VOCAB_PA || '').split(' ').filter(Boolean);
       const modern = (window.BOLO_VOCAB_PA_MODERN || '').split(' ').filter(Boolean);
       ABBR = new Set((window.BOLO_MK_ABBREVIATIONS || '').split(' ').filter(Boolean));
-      PA_WORDS = [...new Set([...modern, ...MK_WORDS, ...((window.BoloRules && window.BoloRules.DIALECT) || [])].map(N))];
+      PA_WORDS = [...new Set([...modern, ...MK_WORDS, ...((window.BoloRules && window.BoloRules.DIALECT) || []), ...(window.BOLO_VOCAB_PA_LITERARY || '').split(' ').filter(Boolean)].map(N))];
       MODERN_NEW = PA_WORDS.length - MK_WORDS.length;
       rank = new Map(PA_WORDS.map((w, i) => [w, i]));
       byLen = new Map();
       PA_WORDS.forEach((w) => { const n = [...w].length; if (!byLen.has(n)) byLen.set(n, []); byLen.get(n).push(w); });
-      delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_MK_ABBREVIATIONS;
+      delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_VOCAB_PA_LITERARY; delete window.BOLO_MK_ABBREVIATIONS;
       vocabState = mkOk ? 'ready' : 'failed';
       updateVocabStat();
       if (!$('checkPanel').hidden) renderCheck();
@@ -1201,7 +1201,7 @@ dialog .help > div { padding: 14px 16px 12px; }
     const n = myWords(lang).length;
     $('myCount').textContent = n;
     $('vocabStat').textContent = lang === 'pa'
-      ? (MK_WORDS.length ? `Based on Bhai Kahan Singh Nabha's Mahan Kosh (${MK_WORDS.length.toLocaleString()} words) + ${MODERN_NEW.toLocaleString()} modern words + ${n} of yours`
+      ? (MK_WORDS.length ? `Based on Bhai Kahan Singh Nabha's Mahan Kosh (${MK_WORDS.length.toLocaleString()} words) + ${MODERN_NEW.toLocaleString()} modern, spoken and literary words + ${n} of yours`
         : vocabState === 'loading' ? `Loading Bhai Kahan Singh Nabha's Mahan Kosh… · ${n} of yours` : `Bhai Kahan Singh Nabha's Mahan Kosh didn't load · ${n} of your words`)
       : `${n} of your words for this language`;
     $('checkBtn').disabled = !hasVocab();
