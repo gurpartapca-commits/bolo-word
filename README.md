@@ -30,7 +30,7 @@ The version lives in `package.json` (`2.2.0` is shown as **2.2**). When it chang
 | `taskpane.html` | The panel inside Word |
 | `listen.html` | The small listening window (Word in the browser) and the linked browser tab (Word app) |
 | `bridge.js` | Links the Word app to a browser tab for speech (handshake via ntfy.sh, encrypted) |
-| `mahan-kosh-words.js` | Mahan Kosh word list |
+| `mahan-kosh-words.js` | Word list from Bhai Kahan Singh Nabha's Mahan Kosh |
 | `punjabi-common-words.js` | Modern everyday Punjabi words (includes the aspell-pa list, GPL-2.0-or-later) |
 | `manifest.xml`, `commands.html`, `assets/` | What Word needs to load the add-in |
 | `tests/`, `playwright.config.js`, `scripts/` | Automatic checks and the publishing build (not published) |
