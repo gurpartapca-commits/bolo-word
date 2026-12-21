@@ -94,3 +94,22 @@ test.describe('offline copy', () => {
     await context.setOffline(false);
   });
 });
+
+for (const where of ['web page', 'Word panel']) {
+  test(`${where}: words from Shiv Kumar Batalvi's poetry are accepted`, async ({ page }) => {
+    const words = 'ਬਿਰਹੋਂ ਨੈਣਾਂ ਪੀੜਾਂ ਝਾਂਜਰਾਂ ਸੱਜਣਾ ਹਵਾਵਾਂ ਮੁਂਡਾ';
+    if (where === 'web page') {
+      await offline(page);
+      await page.goto('index.html');
+      await expect(page.locator('#vocabStat')).toContainText('literary words');
+      await setText(page, '#transcript', words);
+    } else {
+      await offline(page, fakeOffice({ platform: 'OfficeOnline' }));
+      await page.goto('taskpane.html');
+      await expect(page.locator('#vocabStat')).toContainText('literary words');
+      await page.evaluate((t) => { __doc.text = t; }, words);
+    }
+    await page.click('#checkBtn');
+    await expect(page.locator('#unknownList .w')).toHaveText(['ਮੁਂਡਾ']);     // only the real slip is flagged
+  });
+}
