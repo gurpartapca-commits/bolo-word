@@ -150,7 +150,7 @@ test.describe('vocabulary', () => {
     expect((await val(page)).match(/ਮੌਸਮ/g)).toHaveLength(2);
     await page.locator('#unknownList li', { hasText: 'ਹਰਪ੍ਰੀਤ' }).locator('.chip.add').click();
     expect(await page.evaluate(() => localStorage.getItem('bolo.myWords.pa'))).toContain('ਹਰਪ੍ਰੀਤ');
-    await expect(page.locator('#vocabStat')).toContainText('literary words');
+    await expect(page.locator('#vocabStat')).toContainText('Gurbani words');
   });
 
   test('auto-fix one-letter slips (look-alike letters count as close)', async ({ page }) => {
