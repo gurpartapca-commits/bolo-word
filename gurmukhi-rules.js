@@ -85,5 +85,7 @@
     'ਬੇਬੇ ਬਾਪੂ ਭਾਪਾ ਬੀਜੀ ਭਾਬੀ ਭਾਜੀ ਭੈਣਜੀ ਵੀਰਾ ਵੀਰੇ ਤਾਇਆ ਤਾਈ ਭੂਆ ਫੁੱਫੜ ਮਾਸੜ ਨਿਆਣਾ ਨਿਆਣੇ ਨਿਆਣੀ ਜਵਾਕ ਜਵਾਕਾਂ ਬੁੜ੍ਹਾ ਬੁੜ੍ਹੀ ਨਿੱਕਾ ਨਿੱਕੀ ਨਿੱਕੇ'
   ).split(/\s+/).filter((w) => w && !/[^\u0A00-\u0A7F]/.test(w));
 
-  window.BoloRules = { norm, nasalFix, isLatin, english, DIALECT: [...new Set(DIALECT.map(norm))] };
+  // The Gurmukhi spellings offered for English words are accepted words too, so choosing one never gets it flagged.
+  const EN_WORDS = Object.values(EN).flat().join(' ').split(' ');
+  window.BoloRules = { norm, nasalFix, isLatin, english, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
 })();
