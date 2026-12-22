@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="3.3">
+<html lang="en" data-bolo-version="3.4">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
@@ -7,8 +7,8 @@
 <title>Bolo Punjabi</title>
 <meta name="robots" content="noindex" />
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="bridge.js?v=3.3"></script>
-<script src="gurmukhi-rules.js?v=3.3"></script>
+<script src="bridge.js?v=3.4"></script>
+<script src="gurmukhi-rules.js?v=3.4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- Hindi and Urdu fonts load only when you switch to those languages. -->
@@ -329,7 +329,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <li>Check names, numbers and English words afterwards.</li>
       <li><kbd>Ctrl</kbd>+<kbd>M</kbd> starts or stops while this panel is focused.</li>
     </ul>
-    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v3.3</p>
+    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v3.4</p>
   </details>
 </div>
 
@@ -966,7 +966,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   // (mahan-kosh-words.js), plus modern everyday words (punjabi-common-words.js) so spellings like
   // ਗਿਆ or ਸੁਣਿਆ aren't flagged. Both load after the panel opens so it starts quickly.
   const VERSION = document.documentElement.dataset.boloVersion || '';
-  let PA_WORDS = [], rank = new Map(), byLen = new Map(), MK_COUNT = 0, MODERN_NEW = 0, ABBR = new Set();
+  let MODERN_COUNT = 0, PA_WORDS = [], rank = new Map(), byLen = new Map(), MK_COUNT = 0, MODERN_NEW = 0, ABBR = new Set();
   const WORD_RE = /[ਁ-ੵ]+|[\p{L}\p{M}]+/gu;
   const isGur = (w) => /^[ਁ-ੵ]+$/.test(w);
   const N = (w) => (window.BoloRules ? window.BoloRules.norm(w) : w);
@@ -984,7 +984,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       const mk = list(window.BOLO_VOCAB_PA), modern = list(window.BOLO_VOCAB_PA_MODERN);
       // Modern words first, so suggestions prefer modern spellings. Built in small steps (no long tasks).
       const v = await window.BoloRules.buildVocab([modern, mk, window.BoloRules.DIALECT || [], list(window.BOLO_VOCAB_PA_LITERARY), list(window.BOLO_VOCAB_PA_CLASSICAL)]);
-      PA_WORDS = v.words; rank = v.rank; byLen = v.byLen;
+      PA_WORDS = v.words; rank = v.rank; byLen = v.byLen; MODERN_COUNT = new Set(modern.map(N)).size;
       MK_COUNT = mk.length; MODERN_NEW = PA_WORDS.length - mk.length;
       ABBR = new Set((window.BOLO_MK_ABBREVIATIONS || '').split(' ').filter(Boolean));
       delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_VOCAB_PA_LITERARY; delete window.BOLO_VOCAB_PA_CLASSICAL; delete window.BOLO_MK_ABBREVIATIONS;
@@ -1014,7 +1014,13 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   }
   window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('bolo.myWords.')) { fillMyWords(); updateVocabStat(); } });
   const mySet = () => new Set(myWords());
-  const known = (w, mine = mySet()) => mine.has(w) || mine.has(N(w)) || (lang === 'pa' && rank.has(N(w))) || /^[\d੦-੯]+$/.test(w);
+  const knownExact = (w, mine = mySet()) => mine.has(w) || mine.has(N(w)) || (lang === 'pa' && rank.has(N(w))) || /^[\d੦-੯]+$/.test(w);
+  function known(w, mine = mySet()) {
+    if (knownExact(w, mine)) return true;
+    // Regular forms of a known word count too (ਜਾਂਦੀਆਂ from ਜਾਣਾ, ਮੁੰਡਿਆਂ from ਮੁੰਡਾ), unless a tiny fix makes it a known word.
+    if (lang !== 'pa' || !window.BoloRules || !rank.size) return false;
+    return !!window.BoloRules.inflectionBase(N(w), (x) => rank.has(x) || mine.has(x));
+  }
   const hasVocab = () => (lang === 'pa' && PA_WORDS.length > 0) || myWords().length > 0;
 
   // Of the recogniser's guesses, keep the one whose words we know best.
@@ -1095,8 +1101,16 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   // A lost tone letter (ਹੰਜੂਆਂ for ਹੰਝੂਆਂ): fix it when exactly one tone spelling is a known word.
   function toneFix(w, mine) {
     if (lang !== 'pa' || !window.BoloRules || !isGur(w) || known(w, mine)) return null;
-    const c = [...new Set(window.BoloRules.toneVariants(w))].filter((v) => known(v, mine) && !ABBR.has(v));
-    return c.length === 1 ? c[0] : null;
+    const nf = window.BoloRules.nasalFix(w);
+    if (nf && knownExact(nf, mine)) return null;               // a tippi/bindi slip (ਮੈੰ → ਮੈਂ) is the likelier fix
+    const c = [...new Set(window.BoloRules.restoreVariants(w))].filter((v) => knownExact(v, mine) && !ABBR.has(v));
+    if (c.length === 1) return c[0];
+    // Several fit: take the one that is an everyday modern word, if only one is (ਕੈਣਾ → ਕਹਿਣਾ rather than ਘੈਣਾ).
+    const modern = c.filter((v) => rank.get(v) < MODERN_COUNT);
+    if (modern.length === 1) return modern[0];
+    // ਮਝ or ਮੱਝ: a tone letter after a short vowel takes ੱ (grammar 4.7), so prefer the spelling with it.
+    const addak = c.filter((v) => /ੱ[ਘਝਢਧਭ]/.test(v));
+    return addak.length === 1 && c.every((v) => v === addak[0] || v.replace('ੱ', '') === addak[0].replace('ੱ', '')) ? addak[0] : null;
   }
   function autoFix(text) {
     text = N(text);
