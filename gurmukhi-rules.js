@@ -89,12 +89,37 @@
   //   nouns and adjectives in ਾ: ਮੁੰਡਾ → ਮੁੰਡੇ, ਮੁੰਡਿਆਂ, ਮੁੰਡਿਆ, ਮੁੰਡਿਓ (and ਚੰਗਾ → ਚੰਗੀ, ਚੰਗੀਆਂ);
   //   feminines in ੀ: ਕੁੜੀ → ਕੁੜੀਆਂ, ਕੁੜੀਏ, ਕੁੜੀਓ; other nouns: ਰਾਤ → ਰਾਤਾਂ, ਪਿੰਡ → ਪਿੰਡਾਂ.
   // Returns the base word, or null. `has` says whether a word is in the dictionary.
-  const VERB_ENDS = ['ਦਾ', 'ਦੀ', 'ਦੇ', 'ਦੀਆਂ', 'ਦਿਆਂ', 'ਨਾ', 'ਨੀ', 'ਨੇ', 'ਨੀਆਂ', 'ਿਆ', 'ੀ', 'ੇ', 'ੀਆਂ', 'ਿਆਂ',
-    'ੂੰਗਾ', 'ੂੰਗੀ', 'ਾਂਗਾ', 'ਾਂਗੀ', 'ਾਂਗੇ', 'ਾਂਗੀਆਂ', 'ੇਂਗਾ', 'ੇਂਗੀ', 'ੋਗੇ', 'ੋਗੀਆਂ', 'ੇਗਾ', 'ੇਗੀ', 'ਣਗੇ', 'ਣਗੀਆਂ',
-    'ੂੰ', 'ੂ', 'ਾਂ', 'ੀਏ', 'ੇਂ', 'ੋ', 'ਣ', 'ੀਦਾ', 'ੀਦੀ', 'ੀਦੇ', 'ੀਦੀਆਂ', 'ਿਓ', 'ਣੋ', 'ਣੀ', 'ਣੇ'];
-  const VOWEL_VERB_ENDS = ['ਂਦਾ', 'ਂਦੀ', 'ਂਦੇ', 'ਂਦੀਆਂ', 'ਵਾਂ', 'ਵੇ', 'ਵੇਂ', 'ਵੀਏ', 'ਵੋ', 'ਵਾਂਗਾ', 'ਵਾਂਗੀ', 'ਵਾਂਗੇ', 'ਵੇਗਾ', 'ਵੇਗੀ', 'ਵੋਗੇ', 'ਣਗੇ', 'ਣਗੀਆਂ', 'ਣ', 'ਣੀ', 'ਣੇ'];
-  const A_ENDS = ['ੇ', 'ਿਆਂ', 'ਿਆ', 'ਿਓ', 'ੀ', 'ੀਆਂ'];        // after dropping the final ਾ
-  const I_ENDS = ['ਆਂ', 'ਏ', 'ਓ'];                          // after a final ੀ
+  // Word endings, following the paradigms of Punjabi University, Patiala's Punjabi morphological generator
+  // (Advanced Centre for Technical Development of Punjabi Language, Literature & Culture), used with permission.
+  // After a consonant stem (ਲਿਖ → ਲਿਖਦਾ, ਲਿਖਦੀਆਂ, ਲਿਖਾਂਗੇ, ਲਿਖੀਦਾ, ਲਿਖਕੇ). Endings that start with ਣ/ਨ must use the
+  // same letter as the verb's own infinitive (ਕਰਨਾ → ਕਰਨਗੇ, ਬੋਲਣਾ → ਬੋਲਣਗੇ, never ਕਰਣਗੇ).
+  const VERB_ENDS = ['ਦਾ', 'ਦੀ', 'ਦੇ', 'ਦੀਆਂ', 'ਦਿਆਂ', 'ਦੋਂ', 'ਦੀਓਂ', 'ਦਿਓ', 'ਦੀਓ', 'ਿਆ', 'ੀ', 'ੇ', 'ੀਆਂ', 'ਿਆਂ',
+    'ੂੰਗਾ', 'ੂੰਗੀ', 'ਾਂਗਾ', 'ਾਂਗੀ', 'ਾਂਗੇ', 'ਾਂਗੀਆਂ', 'ੇਂਗਾ', 'ੇਂਗੀ', 'ੋਗੇ', 'ੋਗੀਆਂ', 'ੇਗਾ', 'ੇਗੀ',
+    'ੂੰ', 'ੂ', 'ਾਂ', 'ੀਏ', 'ੇਂ', 'ੋ', 'ੀਂ', 'ੀਦਾ', 'ੀਦੀ', 'ੀਦੇ', 'ੀਦੀਆਂ', 'ਿਓ', 'ਕੇ'];
+  const NASAL_ENDS = ['ਾ', 'ੀ', 'ੇ', 'ੀਆਂ', '', 'ੋਂ', 'ਗੇ', 'ਗੀਆਂ'];   // after the infinitive's ਣ or ਨ
+  // Standard spelling writes ਨ after ਰ ਣ ੜ (ਕਰਨਾ, ਸੁਣਨਾ, ਪੜ੍ਹਨਾ) and ਣ elsewhere (ਲਿਖਣਾ); older spellings are accepted only when the dictionary has no standard one.
+  const nasalFor = (stem) => (/[ਰਣੜ](\u0A4Dਹ)?$/.test(stem) ? 'ਨ' : 'ਣ');
+  // After a vowel stem (ਖਾ → ਖਾਂਦਾ, ਖਾਈਦਾ, ਖਾਊ, ਖਾਏਗਾ, ਖਾਵੇਗਾ; ਬਣਾ → ਬਣਾਉਂਦਾ, ਬਣਾਉਣਗੇ, ਬਣਾਇਆ).
+  const VOWEL_VERB_ENDS = ['ਂਦਾ', 'ਂਦੀ', 'ਂਦੇ', 'ਂਦੀਆਂ', 'ਂਦਿਆਂ', 'ਂਦੋਂ', 'ਂਦੀਓਂ', 'ਂਦਿਓ', 'ਂਦੀਓ',
+    'ਵਾਂ', 'ਵੇ', 'ਵੇਂ', 'ਵੀਏ', 'ਵੋ', 'ਵਾਂਗਾ', 'ਵਾਂਗੀ', 'ਵਾਂਗੇ', 'ਵਾਂਗੀਆਂ', 'ਵੇਂਗਾ', 'ਵੇਂਗੀ', 'ਵੇਗਾ', 'ਵੇਗੀ', 'ਵੋਗੇ', 'ਵੋਗੀਆਂ',
+    'ਊਂ', 'ਊ', 'ਈਂ', 'ਇਓ', 'ਏ', 'ਈ', 'ਈਆਂ', 'ਇਆ', 'ਇਆਂ', 'ਈਏ', 'ਏਂ', 'ਓ', 'ਈਦਾ', 'ਈਦੇ', 'ਈਦੀ', 'ਈਦੀਆਂ',
+    'ਏਂਗਾ', 'ਏਂਗੀ', 'ਓਗੇ', 'ਓਗੀਆਂ', 'ਏਗਾ', 'ਏਗੀ', 'ਕੇ', 'ਣਗੇ', 'ਣਗੀਆਂ', 'ਣਾ', 'ਣ', 'ਣੀ', 'ਣੇ', 'ਣੀਆਂ', 'ਣੋਂ'];
+  // ਲੈ, ਪੈ, ਦੇ drop their vowel before these (ਲੈਣਾ → ਲਵਾਂਗਾ, ਲਈਏ, ਲਊ; ਪੈਣਾ → ਪਏਗਾ; ਦੇਣਾ → ਦਏਗਾ).
+  const SHORT_VERB_ENDS = ['ਊਂ', 'ਊ', 'ਈਂ', 'ਇਓ', 'ਏ', 'ਈ', 'ਈਆਂ', 'ਈਏ', 'ਏਂ', 'ਓ', 'ਈਦਾ', 'ਈਦੇ', 'ਈਦੀ', 'ਈਦੀਆਂ',
+    'ਵਾਂ', 'ਵਾਂਗਾ', 'ਵਾਂਗੀ', 'ਵਾਂਗੇ', 'ਵਾਂਗੀਆਂ', 'ਵੇਂਗਾ', 'ਵੇਂਗੀ', 'ਵੇਗਾ', 'ਵੇਗੀ', 'ਵੋਗੇ', 'ਵੋਗੀਆਂ', 'ਏਂਗਾ', 'ਏਂਗੀ', 'ਓਗੇ', 'ਓਗੀਆਂ', 'ਏਗਾ', 'ਏਗੀ'];
+  // ਕਹਿ, ਰਹਿ, ਸਹਿ: ਕਹਿੰਦਾ, ਕਹਿੰਦੋਂ, and with ਿ dropped before a vowel ending (ਕਹਾਂ, ਕਹੇਗਾ, ਰਹੂ, ਕਹੀਦਾ).
+  const HI_ENDS = ['ੰਦਾ', 'ੰਦੀ', 'ੰਦੇ', 'ੰਦੀਆਂ', 'ੰਦਿਆਂ', 'ੰਦੋਂ', 'ੰਦੀਓਂ', 'ੰਦਿਓ', 'ੰਦੀਓ', 'ਣਗੇ', 'ਣਗੀਆਂ', 'ਣ', 'ਣੀ', 'ਣੇ', 'ਣੀਆਂ', 'ਣੋਂ', 'ਕੇ'];
+  // Irregular forms from the same source that no rule can build.
+  const IRREGULAR = new Map(Object.entries({ 'ਹੋਣਾ': 'ਹੁੰਦਾ ਹੁੰਦੀ ਹੁੰਦੇ ਹੁੰਦੀਆਂ ਹੁੰਦਿਆਂ ਹੁੰਦੋਂ ਹੁੰਦੀਓਂ ਹੁੰਦਿਓ ਹੁੰਦੀਓ',
+    'ਜਾਣਾ': 'ਗਿਆ ਗਏ ਗਈ ਗਈਆਂ ਗਿਆਂ', 'ਕਰਨਾ': 'ਕੀਤਾ ਕੀਤੇ ਕੀਤੀ ਕੀਤੀਆਂ ਕੀਤਿਆਂ',
+    'ਦੇਣਾ': 'ਦਿੰਦਾ ਦਿੰਦੇ ਦਿੰਦੀ ਦਿੰਦੀਆਂ ਦਿੰਦਿਆਂ ਦਿੱਤਾ ਦਿੱਤੇ ਦਿੱਤੀ ਦਿੱਤੀਆਂ ਦਿੱਤਿਆਂ ਦਿਆਂ ਦਿਓ ਦਿਆਂਗਾ ਦਿਆਂਗੀ ਦਿਆਂਗੇ ਦਿਆਂਗੀਆਂ ਦਿਓਗੇ ਦਿਓਗੀਆਂ',
+    'ਲੈਣਾ': 'ਲਿਆ ਲਿਆਂ', 'ਪੈਣਾ': 'ਪਿਆ ਪਿਆਂ', 'ਕਹਿਣਾ': 'ਕਿਹਾ', 'ਰਹਿਣਾ': 'ਰਿਹਾ',
+    'ਦੇਖਣਾ': 'ਡਿੱਠਾ ਡਿੱਠੇ ਡਿੱਠੀ ਡਿੱਠੀਆਂ ਡਿੱਠਿਆਂ', 'ਸੌਣਾ': 'ਸੁੱਤਾ ਸੁੱਤੇ ਸੁੱਤੀ ਸੁੱਤੀਆਂ ਸੁੱਤਿਆਂ',
+    'ਖਾਣਾ': 'ਖਾਧਾ ਖਾਧੇ ਖਾਧੀ ਖਾਧੀਆਂ ਖਾਧਿਆਂ', 'ਪੀਣਾ': 'ਪੀਤਾ ਪੀਤੇ ਪੀਤੀ ਪੀਤੀਆਂ ਪੀਤਿਆਂ',
+    'ਗੁੰਨ੍ਹਣਾ': 'ਗੁੱਧਾ ਗੁੱਧੇ ਗੁੱਧੀ ਗੁੱਧੀਆਂ ਗੁੱਧਿਆਂ' }).flatMap(([inf, fs]) => fs.split(' ').map((f) => [f, inf])));
+  const A_ENDS = ['ੇ', 'ਿਆਂ', 'ਿਆ', 'ਿਓ', 'ਿਓਂ', 'ੀ', 'ੀਆਂ'];   // after dropping the final ਾ (ਕਮਰਾ → ਕਮਰਿਓਂ)
+  const I_ENDS = ['ਆਂ', 'ਏ', 'ਓ', 'ਓਂ'];                    // after a final ੀ (ਕੁਰਸੀ → ਕੁਰਸੀਓਂ)
+  const U_ENDS = ['ਆਂ', 'ਓਂ', 'ਓ'];                          // after a final ੂ (ਆਲੂ → ਆਲੂਆਂ)
   const C_ENDS = ['ਾਂ', 'ੋਂ', 'ੀਂ'];                             // after a final consonant
   // Small slips that speech services make: a lost ਂ ੰ ੱ, a short/long vowel mix-up, or a lost tone mark.
   function nearSpellings(w) {
@@ -106,23 +131,90 @@
     }
     return out.map(norm);
   }
-  function inflectionBase(w, has) {
-    const n = norm(w), L = n.length;
-    if (L < 3) return null;
-    // If a tiny fix turns it into a word we know outright, it's more likely a slip than a rare form: don't accept it.
-    if (nearSpellings(n).some((v) => v !== n && has(v))) return null;
+  // The dictionary word a form belongs to, by the rules above alone.
+  function formBase(n, has) {
+    const L = n.length;
+    if (IRREGULAR.has(n) && has(IRREGULAR.get(n))) return IRREGULAR.get(n);
+    const inf = (stem) => (has(stem + 'ਣਾ') ? stem + 'ਣਾ' : has(stem + 'ਨਾ') ? stem + 'ਨਾ' : null);
     for (const e of VERB_ENDS) if (n.endsWith(e) && L - e.length >= 2) {
-      const stem = n.slice(0, -e.length);
-      if (isCons(stem[stem.length - 1]) && (has(stem + 'ਣਾ') || has(stem + 'ਨਾ'))) return has(stem + 'ਣਾ') ? stem + 'ਣਾ' : stem + 'ਨਾ';
+      const stem = n.slice(0, -e.length), last = stem[stem.length - 1];
+      if (isCons(last) && inf(stem)) return inf(stem);
+      if (last === 'ਹ' && /^[ਾਿੀੁੂੇੈੋੌ]/.test(e) && has(stem + 'ਿਣਾ')) return stem + 'ਿਣਾ';   // ਕਹਾਂ, ਰਹੇਗਾ
     }
-    for (const e of VOWEL_VERB_ENDS) if (n.endsWith(e) && L - e.length >= 2) {
-      const stem = n.slice(0, -e.length);
-      if (LONG.has(stem[stem.length - 1]) || stem.endsWith('ਉ')) for (const inf of [stem + 'ਣਾ', stem + 'ਉਣਾ', stem.replace(/ਉ$/, '') + 'ਉਣਾ']) if (has(inf)) return inf;
+    for (const nas of ['ਣ', 'ਨ']) for (const e of NASAL_ENDS) {
+      const tail = nas + e;
+      if (n.endsWith(tail) && L - tail.length >= 2) {
+        const stem = n.slice(0, -tail.length), std = nasalFor(stem);
+        const other = nas === 'ਣ' ? 'ਨ' : 'ਣ';
+        // The standard spelling counts even where the dictionary has only the old one (ਵਿਸਾਰਣਾ → ਵਿਸਾਰਨਾ, ਜਗਨਾ → ਜਗਣਾ).
+        if (isCons(stem[stem.length - 1]) && ((has(stem + nas + 'ਾ') && (nas === std || !has(stem + std + 'ਾ'))) || (nas === std && has(stem + other + 'ਾ')))) return has(stem + nas + 'ਾ') ? stem + nas + 'ਾ' : stem + other + 'ਾ';
+      }
     }
-    for (const e of A_ENDS) if (n.endsWith(e) && L - e.length >= 2 && has(n.slice(0, -e.length) + 'ਾ')) return n.slice(0, -e.length) + 'ਾ';
+    for (const e of VOWEL_VERB_ENDS) if (n.endsWith(e) && L - e.length >= 1) {
+      const stem = n.slice(0, -e.length);
+      if (LONG.has(stem[stem.length - 1]) || /[ਉਆਈਊਏਐਓਔ]$/.test(stem)) {
+        for (const v of [stem + 'ਣਾ', stem + 'ਉਣਾ', stem.replace(/ਉ$/, '') + 'ਉਣਾ']) if (has(v)) return v;
+        // Causatives in -ਵਾਉਣਾ are regular whenever the plain verb is known (ਕਰਨਾ → ਕਰਵਾਉਣਾ, ਲਿਖਣਾ → ਲਿਖਵਾਉਣਾ).
+        const c = stem.replace(/ਉ$/, '');
+        if (c.endsWith('ਵਾ') && c.length >= 4 && inf(c.slice(0, -2))) return c + 'ਉਣਾ';
+        if (c.endsWith('ਾ') && c.length >= 3 && isCons(c[c.length - 2]) && inf(c.slice(0, -1))) return c + 'ਉਣਾ';   // ਖੜ੍ਹਨਾ → ਖੜ੍ਹਾਉਣਾ
+      }
+    }
+    for (const e of SHORT_VERB_ENDS) if (n.endsWith(e) && L - e.length >= 1) {
+      const stem = n.slice(0, -e.length);
+      if (stem.length === 1 && isCons(stem)) for (const v of [stem + 'ੈਣਾ', stem + 'ੇਣਾ']) if (has(v)) return v;
+    }
+    for (const e of HI_ENDS) if (n.endsWith('ਹਿ' + e) && has(n.slice(0, -e.length) + 'ਣਾ')) return n.slice(0, -e.length) + 'ਣਾ';
+    for (const e of A_ENDS) if (n.endsWith(e) && L - e.length >= 2 && has(n.slice(0, -e.length) + 'ਾ') && !(e === 'ਿਓਂ' && n.slice(0, -e.length).endsWith('ਦ'))) return n.slice(0, -e.length) + 'ਾ';
     for (const e of I_ENDS) if (n.endsWith('ੀ' + e) && has(n.slice(0, -e.length))) return n.slice(0, -e.length);
+    for (const e of U_ENDS) if (n.endsWith('ੂ' + e) && n.length - e.length >= 2 && has(n.slice(0, -e.length))) return n.slice(0, -e.length);
     for (const e of C_ENDS) if (n.endsWith(e) && L - e.length >= 2) { const b = n.slice(0, -e.length); if (b.length >= 3 && isCons(b[b.length - 1]) && has(b)) return b; }
     return null;
+  }
+  // isModern (optional) says whether a word is in the modern everyday list; it breaks ties between old and modern spellings.
+  function inflectionBase(w, has, isModern) {
+    const n = norm(w);
+    if (n.length < 2) return null;
+    const base = formBase(n, has);
+    if (!base) return null;
+    // If a tiny fix turns it into a known word that is not just another form of the same word (ਛੋਟਿਆਂ / ਛੋਟੀਆਂ),
+    // it's more likely a slip than a rare form: don't accept it.
+    // An old dictionary word does not make a modern word's form a slip (ਢੋਲਣਾ does not block ਡੋਲਦੀਆਂ).
+    if (nearSpellings(n).some((v) => { if (v === n || v === base || !has(v)) return false; const b = formBase(v, has) || v; return b !== base && formBase(b, has) !== base && !(isModern && isModern(base) && !isModern(b)); })) return null;
+    // A small slip counts against forms the rules build too, when it points to a modern word and this one is not:
+    // ਕਟਦੋਂ (from the old spelling ਕਟਣਾ) is a slip for ਕੱਟਦੋਂ (ਕੱਟਣਾ), though neither form is listed.
+    // Also ਸੀਖਾਉਣਾ → ਸਿਖਾਉਣਾ, ਘੂੰਮਣਗੇ → ਘੁੰਮਣਗੇ.
+    // A base that only a rule builds (ਸੀਖਾਉਣਾ) also loses to a dictionary word nearby (ਸਿਖਾਉਣਾ); a ਣ/ਨ swap counts as a slip here.
+    const weak = (isModern && !isModern(base)) || !has(base);
+    if (weak) {
+      const swaps = [...n].flatMap((c, i) => (c === 'ਣ' || c === 'ਨ' ? [n.slice(0, i) + (c === 'ਣ' ? 'ਨ' : 'ਣ') + n.slice(i + 1)] : []));
+      for (const v of nearSpellings(n).concat(swaps)) if (v !== n && !has(v)) {
+        const b = formBase(v, has);
+        if (b && b !== base && formBase(b, has) !== base && ((isModern && isModern(b) && !isModern(base)) || (has(b) && !has(base)))) return null;
+      }
+    }
+    return base;
+  }
+
+  // 2e. Repairing pasted Punjabi that comes out wrong.
+  // (a) Text copied from many PDFs puts ਿ before its letter, the way it is drawn (ਿਕਸਾਨ instead of ਕਿਸਾਨ).
+  const C = '[\u0A15-\u0A39\u0A59-\u0A5E]\u0A3C?';
+  const MISPLACED_SIHARI = new RegExp('(^|[^\u0A15-\u0A39\u0A59-\u0A5E\u0A3C\u0A4D])\u0A3F(' + C + '(?:\u0A4D' + C + ')*)', 'gu');
+  const hasMisplacedSihari = (t) => { MISPLACED_SIHARI.lastIndex = 0; return MISPLACED_SIHARI.test(t); };
+  const fixSihariOrder = (t) => norm(t.replace(MISPLACED_SIHARI, '$1$2\u0A3F'));
+  // (b) Text typed in an old Punjabi font (AnmolLipi, Joy, Asees…) pastes as English letters (pMjwbI = ਪੰਜਾਬੀ).
+  // Returns the font's encoding if the clipboard names an old font, 'guess' if the text merely looks like one, or null.
+  function legacyCandidate(plain, html) {
+    if (!plain || /[\u0A00-\u0A7F]/.test(plain)) return null;
+    const fonts = [...String(html || '').matchAll(/font-family:\s*([^;"]+)/gi)].map((m) => m[1].replace(/['"&;]|quot/g, '').split(',')[0].trim());
+    if (fonts.length && window.BoloLegacy) for (const f of fonts) { const e = window.BoloLegacy.encodingForFont(f); if (e) return e; }
+    if (fonts.some((f) => /anmol|gurbani|akhar|joy|asees|satluj|anandpur|sony|prabhki|webakhar|gurmukhi|punjabi/i.test(f))) return 'font';
+    const letters = (plain.match(/[A-Za-z]/g) || []).length;
+    if (letters < 4) return null;
+    // English text has common English words; old-font Punjabi almost never does.
+    const words = plain.toLowerCase().match(/[a-z']+/g) || [];
+    const english = words.filter((w) => /^(the|and|is|are|to|of|in|it|you|i|a|for|on|with|this|that|was|be|have|not|my|we|me|your)$/.test(w)).length;
+    return english / Math.max(1, words.length) < 0.08 ? 'guess' : null;
   }
 
   // 3. English words the speech service types in English letters.
@@ -208,5 +300,5 @@
     return { words, rank, byLen };
   }
 
-  window.BoloRules = { norm, nasalFix, toneVariants, hVariants, restoreVariants, inflectionBase, isLatin, english, buildVocab, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
+  window.BoloRules = { norm, nasalFix, toneVariants, hVariants, restoreVariants, inflectionBase, hasMisplacedSihari, fixSihariOrder, legacyCandidate, isLatin, english, buildVocab, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
 })();

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-bolo-version="3.4">
+<html lang="en" data-bolo-version="3.5">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Bolo Punjabi – Free Punjabi Voice Typing &amp; Gurmukhi Dictation | ਬੋਲੋ ਪੰਜਾਬੀ</title>
 <meta name="description" content="Free Punjabi voice typing: speak Punjabi and get Gurmukhi text (ਪੰਜਾਬੀ ਬੋਲ ਕੇ ਲਿਖੋ). Gurmukhi dictation in your browser and Microsoft Word, spell-checked with Bhai Kahan Singh Nabha's Mahan Kosh." />
-<meta name="keywords" content="Punjabi voice typing, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, Punjabi typing online, voice to Gurmukhi, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, ਪੰਜਾਬੀ ਟਾਈਪਿੰਗ, Mahan Kosh, Bhai Kahan Singh Nabha, Punjabi spell check, Word add-in Punjabi, Hindi voice typing, Urdu voice typing" />
+<meta name="keywords" content="Punjabi voice typing, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, Punjabi typing online, voice to Gurmukhi, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, ਪੰਜਾਬੀ ਟਾਈਪਿੰਗ, Mahan Kosh, Bhai Kahan Singh Nabha, Punjabi spell check, Word add-in Punjabi, Hindi voice typing, Urdu voice typing, AnmolLipi to Unicode, old Punjabi font converter" />
 <meta name="author" content="gurpartapca-commits" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="canonical" href="https://gurpartapca-commits.github.io/bolo-word/" />
@@ -85,7 +85,7 @@
    "Works offline once opened (except the speech itself)",
    "100% private: no server, no account, no tracking; text, History and words are saved only in your browser"
   ],
-  "keywords": "Punjabi voice typing, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, Punjabi typing by voice, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, Mahan Kosh, Bhai Kahan Singh Nabha, Word add-in, Punjabi spell check",
+  "keywords": "Punjabi voice typing, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, Punjabi typing by voice, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, Mahan Kosh, Bhai Kahan Singh Nabha, Word add-in, Punjabi spell check, AnmolLipi to Unicode",
   "author": {
    "@type": "Person",
    "name": "gurpartapca-commits",
@@ -502,7 +502,7 @@ dialog .help > div { padding: 14px 16px 12px; }
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.4</span></div>
+    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.5</span></div>
     <div class="top-actions">
       <button class="chip-btn" id="historyBtn" type="button" title="Your earlier texts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span>
@@ -622,6 +622,7 @@ dialog .help > div { padding: 14px 16px 12px; }
           <div class="vocab-actions">
             <button class="btn" id="checkBtn" type="button" aria-expanded="false" aria-controls="checkPanel">Check words</button>
             <button class="btn" id="myWordsBtn" type="button" aria-expanded="false" aria-controls="myPanel">My words <span class="pill" id="myCount">0</span></button>
+            <button class="btn" id="puBtn" type="button" aria-expanded="false" aria-controls="puPanel">More tools</button>
           </div>
           <label class="toggle small"><input type="checkbox" id="autofix" /> Fix one-letter slips automatically while I speak</label>
           <label class="toggle small"><input type="checkbox" id="tonefix" /> Put back ਘ ਝ ਢ ਧ ਭ that the speech service drops (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ)</label>
@@ -631,6 +632,16 @@ dialog .help > div { padding: 14px 16px 12px; }
             <p class="panel-sum" id="checkSum"></p>
             <ul class="unknowns" id="unknownList"></ul>
             <div class="panel-actions"><button class="btn" id="learnAll" type="button" hidden>They're all correct: add them to my words</button></div>
+          </div>
+
+          <div class="panel" id="puPanel" hidden>
+            <p class="panel-sum">Free tools from Punjabi University, Patiala. Each button copies your text and opens the tool in a new tab; paste it there with Ctrl+V. Your text goes to the university's site only if you paste it, and Bolo itself still sends nothing.</p>
+            <div class="panel-actions">
+              <button class="btn" type="button" data-pu="https://pgc.learnpunjabi.org/" title="Checks agreement, word order and other grammar">Check grammar</button>
+              <button class="btn" type="button" data-pu="https://sangam.learnpunjabi.org/" title="Gurmukhi ↔ Shahmukhi transliteration">Convert to Shahmukhi</button>
+              <button class="btn" type="button" data-pu="https://dic.learnpunjabi.org/" data-pu-word title="Punjabi–English dictionary">Look up in dictionary</button>
+            </div>
+            <p class="panel-sum">Pasting text typed in an old Punjabi font (AnmolLipi, Joy, Asees, Satluj and others) converts it to standard Gurmukhi by itself, and text copied from a PDF with ਿ in the wrong place is put right. Press Undo on the message to keep it as it was.</p>
           </div>
 
           <div class="panel" id="myPanel" hidden>
@@ -713,7 +724,7 @@ dialog .help > div { padding: 14px 16px 12px; }
     <p>Bolo Punjabi turns spoken Punjabi into Gurmukhi text. Press the mic, speak, and edit, copy, print or download what you said as a Word file. It also works inside Microsoft Word as a free add-in, and handles Hindi, Urdu and English too. Free, no signup; your text stays in this browser.</p>
     <ul>
       <li><b>Spelling you can trust:</b> checked against Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words) plus about 39,000 more: modern and spoken Punjabi, Gurbani, Vaaran Bhai Gurdas Ji, and poets from Waris Shah, Bulleh Shah and Shah Hussain to Bhai Vir Singh, Dhani Ram Chatrik and Shiv Kumar Batalvi.</li>
-      <li><b>Fixes what speech services get wrong:</b> puts back dropped tone letters (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ), suggests the right tippi or bindi, and offers Gurmukhi spellings for English words (phone → ਫ਼ੋਨ).</li>
+      <li><b>Fixes what speech services get wrong:</b> puts back dropped tone letters (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ), suggests the right tippi or bindi, offers Gurmukhi spellings for English words (phone → ਫ਼ੋਨ), and knows every regular form of a word (ਲਿਖਦੀਆਂ, ਕਰਨਗੀਆਂ, ਕਰਵਾਉਣਾ) from the word patterns of Punjabi University, Patiala's morphological generator, used with permission.</li>
       <li><b>Write the way you speak:</b> say ਡੰਡੀ, ਕੌਮਾ or ਨਵੀਂ ਲਾਈਨ for punctuation; Gurmukhi numerals (੧੨੩) if you like; add your own names and words.</li>
       <li><b>15 Gurmukhi fonts</b>, from Gurbani-style Sant Lipi and Noto Serif Gurmukhi to fun ones like Baloo Paaji 2, Braah One and Langar.</li>
       <li><b>Private by design:</b> no server, no account, no tracking. Everything is saved only in your browser.</li>
@@ -723,14 +734,14 @@ dialog .help > div { padding: 14px 16px 12px; }
     <p class="about-links">Use it in Edge or Chrome · <a href="https://github.com/gurpartapca-commits/bolo-word" rel="noopener">Source, Word add-in and setup on GitHub</a></p>
   </section>
   <footer>
-    <div>Bolo Punjabi v3.4 · Your texts are saved only in this browser.</div>
+    <div>Bolo Punjabi v3.5 · Your texts are saved only in this browser.</div>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
-<script src="gurmukhi-rules.js?v=3.4"></script>
+<script src="gurmukhi-rules.js?v=3.5"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
@@ -1315,7 +1326,7 @@ dialog .help > div { padding: 14px 16px 12px; }
     if (knownExact(w, mine)) return true;
     // Regular forms of a known word count too (ਜਾਂਦੀਆਂ from ਜਾਣਾ, ਮੁੰਡਿਆਂ from ਮੁੰਡਾ), unless a tiny fix makes it a known word.
     if (lang !== 'pa' || !window.BoloRules || !rank.size) return false;
-    return !!window.BoloRules.inflectionBase(N(w), (x) => rank.has(x) || mine.has(x));
+    return !!window.BoloRules.inflectionBase(N(w), (x) => rank.has(x) || mine.has(x), (x) => rank.get(x) < MODERN_COUNT || mine.has(x));
   }
   function hasVocab() { return (lang === 'pa' && PA_WORDS.length > 0) || myWords(lang).length > 0; }
 
@@ -1492,6 +1503,17 @@ dialog .help > div { padding: 14px 16px 12px; }
     btn.setAttribute('aria-expanded', String(open));
     if (open && onOpen) onOpen();
   }
+  $('puBtn').addEventListener('click', () => togglePanel($('puBtn'), $('puPanel')));
+  // Punjabi University tools take text only through their own forms, so Bolo copies the text and opens the tool.
+  document.querySelectorAll('[data-pu]').forEach((b) => b.addEventListener('click', async () => {
+    const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd).trim();
+    let text = sel || ta.value.trim();
+    if (b.hasAttribute('data-pu-word')) text = sel || (text.match(WORD_RE) || [''])[0];
+    window.open(b.dataset.pu, '_blank', 'noopener');
+    if (!text) return toast('Opened. Type or paste your text there.');
+    try { await navigator.clipboard.writeText(text); toast(sel ? 'Selected text copied. Paste it there with Ctrl+V.' : 'Your text is copied. Paste it there with Ctrl+V.'); }
+    catch { toast('Opened. Copy your text and paste it there.'); }
+  }));
   function fillMyWords() { $('myWordsText').value = myWords(lang).join('\n'); }
 
   $('checkBtn').addEventListener('click', () => togglePanel($('checkBtn'), $('checkPanel'), () => { ignored = new Set(); renderCheck(); }));
@@ -1792,6 +1814,45 @@ dialog .help > div { padding: 14px 16px 12px; }
   // Load the word lists once the page itself has finished loading, so nothing waits for them.
   if (document.readyState === 'complete') loadVocab(); else window.addEventListener('load', loadVocab, { once: true });
   // Offline copy of this page and the dictionary (always network-first, so it never holds back an update).
+
+  // ---- Pasting Punjabi that came out wrong: old fonts (AnmolLipi, Joy…) and PDF letter order ----
+  let legacyLoad = null;
+  const loadLegacy = () => legacyLoad || (legacyLoad = new Promise((ok) => {
+    const sc = document.createElement('script');
+    sc.src = 'legacy-fonts.js?v=' + encodeURIComponent(VERSION);
+    sc.onload = () => ok(!!window.BoloLegacy); sc.onerror = () => ok(false);
+    document.head.appendChild(sc);
+  }));
+  // Share of Gurmukhi words in a text that the dictionary knows.
+  const knownShare = (t) => { const ws = (t.match(WORD_RE) || []).filter(isGur); if (!ws.length) return 0; const m = mySet(); return ws.filter((w) => known(w, m)).length / ws.length; };
+  function attachPasteRepair(el) {
+    el.addEventListener('paste', async (e) => {
+      const R = window.BoloRules, cd = e.clipboardData;
+      if (!R || !cd || lang !== 'pa') return;
+      const plain = cd.getData('text/plain'), html = cd.getData('text/html');
+      const legacy = R.legacyCandidate(plain, html), jumbled = !legacy && R.hasMisplacedSihari(plain);
+      if (!legacy && !jumbled) return;
+      e.preventDefault();
+      const start = el.selectionStart, end = el.selectionEnd, before = el.value;
+      let out = plain, note = '';
+      if (legacy && await loadLegacy()) {
+        // Now the converter is loaded it can name the font's encoding; otherwise use AnmolLipi's keyboard, which most fonts share.
+        let enc = R.legacyCandidate(plain, html);
+        if (enc === 'font' || enc === 'guess') enc = 'anmollipi';
+        const conv = window.BoloLegacy.toUnicode(plain, enc);
+        const ok = legacy !== 'guess' || !hasVocab() || knownShare(conv) >= 0.5;
+        if (ok) { out = N(conv); note = 'Converted from an old Punjabi font to standard Gurmukhi.'; }
+      } else if (jumbled) {
+        const fixed = R.fixSihariOrder(plain);
+        if (!hasVocab() || knownShare(fixed) > knownShare(plain)) { out = fixed; note = 'Fixed letters that came out of order (common when copying from a PDF).'; }
+      }
+      el.setRangeText(out, start, end, 'end');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      if (note) toast(note, 'Undo', () => { el.value = before.slice(0, start) + plain + before.slice(end); el.dispatchEvent(new Event('input', { bubbles: true })); });
+    });
+  }
+  attachPasteRepair(ta);
+
   // ---- WebMCP: tools AI agents in the browser can use (Chrome's document.modelContext) ----
   // Read-only Punjabi spelling tools that work on text you pass in, plus reading and writing the page's own sheet.
   (function registerAgentTools() {

@@ -31,6 +31,9 @@
 **Fixes what speech services get wrong in Punjabi**
 - Puts back dropped tone letters ਘ ਝ ਢ ਧ ਭ while you speak (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ, ਦਰਮ → ਧਰਮ).
 - Puts back the silent ਹ, ੍ਹ and ੱ that carry tone (ਕੈਣਾ → ਕਹਿਣਾ, ਰੈਂਦਾ → ਰਹਿੰਦਾ, ਵੌਟੀ → ਵਹੁਟੀ, ਮਜ → ਮੱਝ), following the spelling rules in Harjeet Singh Gill and H. A. Gleason's *A Reference Grammar of Punjabi* (Punjabi University, Patiala).
+- Accepts every regular form of a known word — verb tenses, participles, plurals, oblique and vocative forms (ਲਿਖਦੀਆਂ, ਸੁਣਨਗੇ, ਕਮਾਏਗਾ, ਕਹਿੰਦੋਂ, ਕੁਰਸੀਓਂ), causatives (ਕਰਵਾਉਣਾ) and common irregular forms (ਕੀਤਾ, ਗਿਆ, ਦਿੱਤਾ) — following the word patterns of the Punjabi morphological generator by the Advanced Centre for Technical Development of Punjabi Language, Literature & Culture, Punjabi University, Patiala, used with their permission. Endings follow standard spelling (ਨ after ਰ ਣ ੜ, otherwise ਣ), so slips like ਕਰਣਗੇ are still flagged.
+- Converts text typed in old Punjabi fonts (AnmolLipi, GurbaniAkhar, Joy, Asees, Satluj, AnandpurSahib, SONY) to standard Unicode Gurmukhi as you paste it, and puts right ਿ that comes out before its letter when copying from a PDF (ਿਕਸਾਨ → ਕਿਸਾਨ). Undo keeps the original. The converter is [`@atthebunga/gurmukhi-legacy`](https://github.com/thehimmat/gurmukhi-input) (MIT).
+- **More tools** opens Punjabi University, Patiala's free grammar checker, Gurmukhi–Shahmukhi transliterator and Punjabi–English dictionary with your text copied, ready to paste. Nothing is sent unless you paste it there.
 - Accepts regular forms of known words from the same grammar's word-form tables (ਸਮਝਾਂਗੇ, ਸੰਭਾਲਦੀਆਂ, ਪੁੱਛਾਂਗੀਆਂ…), about 10,000 more correct words, while slips like ਜਾਦੀ (for ਜਾਂਦੀ) are still flagged.
 - Suggests the correct tippi or bindi (ਮੈੰ → ਮੈਂ, ਮੁਂਡਾ → ਮੁੰਡਾ).
 - Treats both ways of typing ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼ as the same letter.
@@ -63,7 +66,7 @@ One-time setting: **Settings → Pages → Build and deployment → Source: GitH
 
 ## Changing the version
 
-The version lives in `package.json` (`3.4.0` is shown as **3.4**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
+The version lives in `package.json` (`3.5.0` is shown as **3.5**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
 
 ## Files
 
