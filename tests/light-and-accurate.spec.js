@@ -67,3 +67,21 @@ test('Word panel loads Hindi and Urdu fonts only when those languages are chosen
   await page.click('#langs button[data-lang="hi"]');
   await expect.poll(() => families(seen)).toContain('Noto Sans Devanagari');
 });
+
+test('the dictionary is built in small steps, so the page stays responsive while it loads', async ({ page }) => {
+  await page.route(/fonts\.(googleapis|gstatic)/, (r) => r.abort());
+  await page.goto('index.html');
+  const r = await page.evaluate(async () => {
+    const big = Array.from({ length: 200000 }, (_, i) => 'ਸ਼ਬਦ' + i);
+    const long = []; const ob = new PerformanceObserver((l) => { for (const e of l.getEntries()) long.push(e.duration); }); ob.observe({ type: 'longtask' });
+    const t = performance.now();
+    const v = await window.BoloRules.buildVocab([big, ['ਸ਼ਬਦ1', 'ਪੰਜਾਬ']]);
+    await new Promise((res) => setTimeout(res, 50)); ob.disconnect();
+    return { ms: performance.now() - t, longest: Math.max(0, ...long), words: v.words.length, first: v.words[0], rankOf: v.rank.get('ਪੰਜਾਬ'), len4: (v.byLen.get(4) || []).length };
+  });
+  expect(r.words).toBe(200001);                 // duplicates removed
+  expect(r.first).toBe('ਸ਼ਬਦ0'.normalize('NFC'));   // one standard form
+  expect(r.rankOf).toBe(200000);                // order kept
+  expect(r.ms).toBeGreaterThan(100);            // a big job…
+  expect(r.longest).toBeLessThan(80);           // …done in small steps, never one long freeze
+});
