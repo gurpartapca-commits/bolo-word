@@ -46,7 +46,7 @@
 
 Every change is tested automatically before anyone sees it:
 
-1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 57 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
+1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 58 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
 2. If a check fails, the pull request shows a red ✕ and the live site stays as it is.
 3. When the checks pass and the pull request is merged, GitHub publishes the site. Every page is stamped with its version and the commit (for example `2.8+abc1234`), so browsers and Word fetch the new files instead of old copies, and the web page shows a "new version ready" notice.
 4. The first time a version goes out, it's recorded under **Releases**, so any earlier version can be brought back.
@@ -73,6 +73,7 @@ The version lives in `package.json` (`3.0.0` is shown as **3.0**). When it chang
 | `gurmukhi-rules.js` | Spelling rules shared by the page and the panel: both ways of typing ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼ count as one, tippi/bindi suggestions, Gurmukhi spellings for English words, spoken and regional forms (ਥੋਡਾ, ਸੀਗਾ, ਬਾਹਲਾ…) |
 | `sw.js` | Lets the web page and the dictionary open without internet (always fetches the newest version when online) |
 | `manifest.xml`, `commands.html`, `assets/` | What Word needs to load the add-in |
+| `google63005edf68a463dc.html` | Proves to Google Search Console that this site is ours. Don't delete it. |
 | `sitemap.xml`, `llms.txt`, `site.webmanifest`, `assets/og-image.png` | For search engines, AI assistants, installing the web page as an app, and link previews |
 | `tests/`, `playwright.config.js`, `scripts/` | Automatic checks and the publishing build (not published) |
 
