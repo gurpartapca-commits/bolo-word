@@ -724,7 +724,7 @@ dialog .help > div { padding: 14px 16px 12px; }
     <p>Bolo Punjabi turns spoken Punjabi into Gurmukhi text. Press the mic, speak, and edit, copy, print or download what you said as a Word file. It also works inside Microsoft Word as a free add-in, and handles Hindi, Urdu and English too. Free, no signup; your text stays in this browser.</p>
     <ul>
       <li><b>Spelling you can trust:</b> checked against Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words) plus about 39,000 more: modern and spoken Punjabi, Gurbani, Vaaran Bhai Gurdas Ji, and poets from Waris Shah, Bulleh Shah and Shah Hussain to Bhai Vir Singh, Dhani Ram Chatrik and Shiv Kumar Batalvi.</li>
-      <li><b>Fixes what speech services get wrong:</b> puts back dropped tone letters (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ), suggests the right tippi or bindi, and offers Gurmukhi spellings for English words (phone → ਫ਼ੋਨ).</li>
+      <li><b>Fixes what speech services get wrong:</b> puts back dropped tone letters (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ), suggests the right tippi or bindi, offers Gurmukhi spellings for English words (phone → ਫ਼ੋਨ), and knows every regular form of a word (ਲਿਖਦੀਆਂ, ਕਰਨਗੀਆਂ, ਕਰਵਾਉਣਾ) from the word patterns of Punjabi University, Patiala's morphological generator, used with permission.</li>
       <li><b>Write the way you speak:</b> say ਡੰਡੀ, ਕੌਮਾ or ਨਵੀਂ ਲਾਈਨ for punctuation; Gurmukhi numerals (੧੨੩) if you like; add your own names and words.</li>
       <li><b>15 Gurmukhi fonts</b>, from Gurbani-style Sant Lipi and Noto Serif Gurmukhi to fun ones like Baloo Paaji 2, Braah One and Langar.</li>
       <li><b>Private by design:</b> no server, no account, no tracking. Everything is saved only in your browser.</li>
@@ -1326,7 +1326,7 @@ dialog .help > div { padding: 14px 16px 12px; }
     if (knownExact(w, mine)) return true;
     // Regular forms of a known word count too (ਜਾਂਦੀਆਂ from ਜਾਣਾ, ਮੁੰਡਿਆਂ from ਮੁੰਡਾ), unless a tiny fix makes it a known word.
     if (lang !== 'pa' || !window.BoloRules || !rank.size) return false;
-    return !!window.BoloRules.inflectionBase(N(w), (x) => rank.has(x) || mine.has(x));
+    return !!window.BoloRules.inflectionBase(N(w), (x) => rank.has(x) || mine.has(x), (x) => rank.get(x) < MODERN_COUNT || mine.has(x));
   }
   function hasVocab() { return (lang === 'pa' && PA_WORDS.length > 0) || myWords(lang).length > 0; }
 

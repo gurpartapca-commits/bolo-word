@@ -1019,7 +1019,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     if (knownExact(w, mine)) return true;
     // Regular forms of a known word count too (ਜਾਂਦੀਆਂ from ਜਾਣਾ, ਮੁੰਡਿਆਂ from ਮੁੰਡਾ), unless a tiny fix makes it a known word.
     if (lang !== 'pa' || !window.BoloRules || !rank.size) return false;
-    return !!window.BoloRules.inflectionBase(N(w), (x) => rank.has(x) || mine.has(x));
+    return !!window.BoloRules.inflectionBase(N(w), (x) => rank.has(x) || mine.has(x), (x) => rank.get(x) < MODERN_COUNT || mine.has(x));
   }
   const hasVocab = () => (lang === 'pa' && PA_WORDS.length > 0) || myWords().length > 0;
 
