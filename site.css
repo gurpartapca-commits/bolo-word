@@ -1,0 +1,82 @@
+/* Bolo Punjabi: style for the reading pages (About, Privacy, Changelog, tool pages, ਪੰਜਾਬੀ).
+   Same colours and fonts as the main page. */
+:root {
+  --cloth: #f3f1ec; --sheet: #fffdf9; --card: #ffffff; --ink: #1d2045; --muted: #62658a; --line: #e4e1d8; --soft: #f6f4ef;
+  --thread: #c0245e; --thread-soft: #fbe7ef; --thread-ink: #ffffff; --green: #1d7a55;
+  --font-display: "Tiro Gurmukhi", "Noto Serif Gurmukhi", Georgia, serif;
+  --font-ui: "Mukta Mahee", "Noto Sans Gurmukhi", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow: 0 1px 2px rgba(29, 32, 69, .05), 0 12px 32px -8px rgba(29, 32, 69, .12);
+  --r: 14px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cloth: #111327; --sheet: #191c36; --card: #1a1d38; --ink: #eceefb; --muted: #a6aad0; --line: #2c3056; --soft: #22264a;
+    --thread: #ff5c95; --thread-soft: #3a1c33; --thread-ink: #1a0510; --green: #4fd39a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 14px 34px -10px rgba(0,0,0,.5);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--cloth); color: var(--ink); font: 17px/1.65 var(--font-ui); }
+a { color: var(--thread); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--thread); outline-offset: 2px; border-radius: 4px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  max-width: 880px; margin: 0 auto; padding: 18px 20px 6px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 19px; }
+.brand img { width: 34px; height: 34px; border-radius: 9px; }
+.brand span[lang="pa"] { font-family: var(--font-display); font-weight: 400; color: var(--muted); }
+.top nav { display: flex; gap: 16px; flex-wrap: wrap; font-size: 15px; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a:hover, .top nav a[aria-current="page"] { color: var(--thread); }
+
+main { max-width: 880px; margin: 0 auto; padding: 8px 20px 24px; }
+.sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 28px clamp(18px, 5vw, 44px) 32px; }
+h1 { font: 400 clamp(30px, 5vw, 42px)/1.2 var(--font-display); margin: 0 0 10px; }
+h2 { font: 400 26px/1.3 var(--font-display); margin: 34px 0 8px; }
+h3 { font-size: 18px; margin: 22px 0 4px; }
+.lede { font-size: 19px; color: var(--muted); margin: 0 0 20px; }
+p, li { max-width: 68ch; }
+ul, ol { padding-left: 1.3em; }
+li { margin: 4px 0; }
+.muted { color: var(--muted); font-size: 15px; }
+kbd, code { font: 14px ui-monospace, SFMono-Regular, Consolas, monospace; background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+
+.cta { display: inline-flex; align-items: center; gap: 8px; background: var(--thread); color: var(--thread-ink); text-decoration: none;
+  font-weight: 700; padding: 12px 22px; border-radius: 999px; margin: 6px 10px 6px 0; border: 0; font-size: 17px; cursor: pointer; font-family: inherit; }
+.cta:hover { filter: brightness(1.08); }
+.cta.ghost { background: transparent; color: var(--thread); box-shadow: inset 0 0 0 2px var(--thread); }
+
+.examples { display: grid; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+.examples li { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; max-width: none; }
+.examples b { font-weight: 600; }
+.examples .to { color: var(--green); font-weight: 700; }
+
+.faq dt { font-weight: 700; margin-top: 16px; }
+.faq dd { margin: 4px 0 0; max-width: 68ch; }
+
+.release { border-top: 1px solid var(--line); padding-top: 6px; }
+.release h2 { font-size: 22px; margin: 18px 0 2px; }
+.release time { color: var(--muted); font-size: 15px; }
+
+/* The old-font converter */
+.tool { display: grid; gap: 14px; margin: 18px 0 8px; }
+.tool label { font-weight: 700; display: block; margin-bottom: 4px; }
+.tool textarea { width: 100%; min-height: 150px; resize: vertical; font: 20px/1.6 var(--font-ui); color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.tool textarea[readonly] { background: var(--soft); }
+.tool .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.tool select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.tool .status { color: var(--muted); font-size: 15px; min-height: 1.4em; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { font: inherit; font-size: 15px; border: 0; background: var(--card); color: var(--ink); padding: 7px 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--thread); color: var(--thread-ink); }
+
+@media (max-width: 560px) { .cta + .muted { display: block; margin-top: 2px; } }
+
+footer.site { max-width: 880px; margin: 0 auto; padding: 8px 20px 40px; color: var(--muted); font-size: 15px; }
+footer.site nav { display: flex; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 8px; }
+footer.site a { color: var(--muted); }
+footer.site a:hover { color: var(--thread); }
