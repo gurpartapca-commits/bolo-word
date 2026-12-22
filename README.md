@@ -1,17 +1,52 @@
-# Bolo Punjabi
+# Bolo Punjabi – Free Punjabi Voice Typing & Gurmukhi Dictation (ਬੋਲੋ ਪੰਜਾਬੀ)
 
-Speak Punjabi and get Gurmukhi text: on a web page, or typed straight into Microsoft Word. Also Hindi, Urdu and English.
+**Speak Punjabi, get Gurmukhi text.** Bolo Punjabi is a free Punjabi speech-to-text tool: Gurmukhi dictation in your web browser and straight into Microsoft Word, with spelling checked against **Bhai Kahan Singh Nabha's Mahan Kosh**. Also Hindi, Urdu and English voice typing. No signup; your text stays in your own browser.
 
-- **Web page:** https://gurpartapca-commits.github.io/bolo-word/
-- **Word add-in:** add [`manifest.xml`](manifest.xml) to Word (steps below)
+ਪੰਜਾਬੀ ਬੋਲ ਕੇ ਲਿਖੋ: ਮਾਈਕ ਦਬਾਓ, ਪੰਜਾਬੀ ਬੋਲੋ, ਅਤੇ ਗੁਰਮੁਖੀ ਵਿੱਚ ਲਿਖਤ ਤਿਆਰ। ਵੈੱਬ ਉੱਤੇ ਜਾਂ ਸਿੱਧਾ Microsoft Word ਵਿੱਚ, ਭਾਈ ਕਾਨ੍ਹ ਸਿੰਘ ਨਾਭਾ ਦੇ ਮਹਾਨ ਕੋਸ਼ ਨਾਲ ਸ਼ਬਦ-ਜੋੜ ਜਾਂਚ ਸਮੇਤ।
 
-Spelling is checked against Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words), plus modern everyday and spoken words, words from Punjabi literature (Batalvi, Heer Waris Shah), Gurbani, Vaaran Bhai Gurdas and classical poets, and your own words: about 115,000 distinct words in all. A word counts as correct if it's in any of them. Your own words (My words) are shared between the web page and the Word panel on the same computer.
+[![Open Bolo Punjabi](assets/og-image.png)](https://gurpartapca-commits.github.io/bolo-word/)
+
+- **Use it now (web app):** https://gurpartapca-commits.github.io/bolo-word/ (Microsoft Edge or Google Chrome)
+- **Word add-in:** add [`manifest.xml`](manifest.xml) to Word on the web, Windows or Mac ([steps below](#add-it-to-word))
+
+## Features
+
+**Punjabi voice typing**
+- Live Punjabi speech to Gurmukhi (Unicode) text; grey text shows what it's still hearing.
+- Spoken punctuation: say ਡੰਡੀ (।), ਕੌਮਾ (,), ਪ੍ਰਸ਼ਨ ਚਿੰਨ੍ਹ (?), ਨਵੀਂ ਲਾਈਨ; punctuation buttons; undo last phrase (Ctrl+Shift+Z).
+- Optional Gurmukhi numerals (੧੨੩), speaking-pace setting, English filler-word removal, English accent choice.
+- Hindi (Devanagari), Urdu (Nastaliq/Shahmukhi) and English dictation as well.
+
+**Punjabi spell check you can trust**
+- Based on **Bhai Kahan Singh Nabha's Mahan Kosh** (76,237 words), plus about 39,000 more, about 115,000 distinct words in all:
+  - modern everyday Punjabi, and spoken and regional forms (Majhi, Doabi, Malwai: ਥੋਡਾ, ਸੀਗਾ, ਬਾਹਲਾ…)
+  - Gurbani (Sri Guru Granth Sahib Ji), Vaaran Bhai Gurdas Ji and Ardaas
+  - Punjabi literature: Waris Shah's *Heer*, Bulleh Shah, Shah Hussain, Sultan Bahu, Hashim Shah, Qadir Yar, Damodar, Bhai Vir Singh, Dhani Ram Chatrik, Prof. Puran Singh, Charan Singh Shaheed, Babu Firoz Din Sharaf, and Shiv Kumar Batalvi's vocabulary
+- **My words:** your own names and words are never flagged, and are shared between the web page and the Word panel.
+
+**Fixes what speech services get wrong in Punjabi**
+- Puts back dropped tone letters ਘ ਝ ਢ ਧ ਭ while you speak (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ, ਦਰਮ → ਧਰਮ).
+- Suggests the correct tippi or bindi (ਮੈੰ → ਮੈਂ, ਮੁਂਡਾ → ਮੁੰਡਾ).
+- Treats both ways of typing ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼ as the same letter.
+- Gives Gurmukhi spellings for English words spoken in Punjabi (phone → ਫ਼ੋਨ, time → ਟਾਈਮ / ਸਮਾਂ).
+
+**Your work, your way**
+- Edit, copy, print, or download a real Word (.docx) file.
+- History of dictations, backup and restore; opens without internet once visited (speech itself needs internet).
+- 15 Gurmukhi fonts: Noto Sans/Serif Gurmukhi, Mukta Mahee, Anek Gurmukhi, Hind Jalandhar, Google Sans, Sant Lipi, Tiro Gurmukhi, Raavi, AnmolUni, and fun ones (Baloo Paaji 2, Braah One, BhuTuka Expanded One, Langar, Dasa), each with a "Get this font for Word" link.
+- "Test my setup" checks your browser, microphone and speech service in one click.
+
+**Microsoft Word add-in**
+- Types Gurmukhi straight into your document in Word on the web and Word for Windows (via a linked Edge tab), with live or draft mode.
+- Spell-checks the whole document or a selection against the same word lists.
+
+*Keywords: Punjabi voice typing, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, voice to Gurmukhi, Punjabi typing online, Punjabi Word add-in, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, ਪੰਜਾਬੀ ਟਾਈਪਿੰਗ, Mahan Kosh spell check, Hindi voice typing, Urdu voice typing.*
 
 ## How updates go live
 
 Every change is tested automatically before anyone sees it:
 
-1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 55 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
+1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 57 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
 2. If a check fails, the pull request shows a red ✕ and the live site stays as it is.
 3. When the checks pass and the pull request is merged, GitHub publishes the site. Every page is stamped with its version and the commit (for example `2.8+abc1234`), so browsers and Word fetch the new files instead of old copies, and the web page shows a "new version ready" notice.
 4. The first time a version goes out, it's recorded under **Releases**, so any earlier version can be brought back.
@@ -20,7 +55,7 @@ One-time setting: **Settings → Pages → Build and deployment → Source: GitH
 
 ## Changing the version
 
-The version lives in `package.json` (`2.9.0` is shown as **2.9**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
+The version lives in `package.json` (`3.0.0` is shown as **3.0**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
 
 ## Files
 
@@ -38,6 +73,7 @@ The version lives in `package.json` (`2.9.0` is shown as **2.9**). When it chang
 | `gurmukhi-rules.js` | Spelling rules shared by the page and the panel: both ways of typing ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼ count as one, tippi/bindi suggestions, Gurmukhi spellings for English words, spoken and regional forms (ਥੋਡਾ, ਸੀਗਾ, ਬਾਹਲਾ…) |
 | `sw.js` | Lets the web page and the dictionary open without internet (always fetches the newest version when online) |
 | `manifest.xml`, `commands.html`, `assets/` | What Word needs to load the add-in |
+| `sitemap.xml`, `llms.txt`, `site.webmanifest`, `assets/og-image.png` | For search engines, AI assistants, installing the web page as an app, and link previews |
 | `tests/`, `playwright.config.js`, `scripts/` | Automatic checks and the publishing build (not published) |
 
 ## Add it to Word
@@ -53,7 +89,7 @@ The version lives in `package.json` (`2.9.0` is shown as **2.9**). When it chang
 - Click in the document where the text should go, then press the mic (or Ctrl+M while the panel is focused).
 - Grey text is what it's still hearing; finished phrases go into the document.
 - Say the punctuation (ਡੰਡੀ → ।, ਕੌਮਾ → , , ਨਵੀਂ ਲਾਈਨ → new line) or use the punctuation buttons.
-- **Raavi** and **Nirmala UI** come with Windows; web fonts like Noto Sans Gurmukhi must be installed on the computer to show in Word.
+- **Raavi** and **Nirmala UI** come with Windows; other Gurmukhi fonts must be installed on the computer to show in Word (use **Get this font for Word** on the web page).
 
 ## Run the checks on your own computer
 
