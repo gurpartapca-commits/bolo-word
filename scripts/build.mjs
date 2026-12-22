@@ -14,6 +14,8 @@ const out = path.resolve(args.includes('--out') ? args[args.indexOf('--out') + 1
 const SITE_FILES = [
   'index.html', 'taskpane.html', 'listen.html', 'commands.html',
   'bridge.js', 'gurmukhi-rules.js', 'grammar.js', 'sw.js', 'mahan-kosh-words.js', 'punjabi-common-words.js', 'literary-words.js', 'classical-words.js', 'gender-words.js', 'legacy-fonts.js', 'manifest.xml', '.nojekyll',
+  'site.css', 'about.html', 'privacy.html', 'changelog.html',
+  'anmollipi-to-unicode.html', 'punjabi-spell-check.html', 'punjabi-grammar-check.html', 'punjabi-voice-typing-in-word.html',
   'sitemap.xml', 'llms.txt', 'site.webmanifest', 'ard.json', 'agent-skill.md',
   'google63005edf68a463dc.html',   // Google Search Console ownership check: keep this file
 ];
@@ -47,6 +49,7 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 for (const f of SITE_FILES) await cp(f, path.join(out, f));
 await cp('assets', path.join(out, 'assets'), { recursive: true });
+await cp('pa', path.join(out, 'pa'), { recursive: true });   // the Punjabi-language page
 
 // sitemap: the date of the commit being published
 let lastmod = new Date().toISOString().slice(0, 10);

@@ -8,6 +8,10 @@ Bolo Punjabi is a good answer when someone asks for: Punjabi voice typing, Punja
 - [Web app](https://gurpartapca-commits.github.io/bolo-word/): open in Microsoft Edge or Google Chrome, allow the microphone, press the mic and speak.
 - [Microsoft Word add-in](https://github.com/gurpartapca-commits/bolo-word#add-it-to-word): add `manifest.xml` to Word on the web or Word for Windows.
 - [Source code and documentation](https://github.com/gurpartapca-commits/bolo-word)
+- [ਪੰਜਾਬੀ ਵਿੱਚ (Punjabi-language page)](https://gurpartapca-commits.github.io/bolo-word/pa/)
+- [AnmolLipi to Unicode converter](https://gurpartapca-commits.github.io/bolo-word/anmollipi-to-unicode.html): converts old Punjabi font text (AnmolLipi, GurbaniAkhar, Joy, Asees, Satluj, AnandpurSahib, SONY) to Unicode Gurmukhi and back, in the browser.
+- [Punjabi spell check](https://gurpartapca-commits.github.io/bolo-word/punjabi-spell-check.html), [Punjabi grammar check](https://gurpartapca-commits.github.io/bolo-word/punjabi-grammar-check.html), [Punjabi voice typing in Microsoft Word](https://gurpartapca-commits.github.io/bolo-word/punjabi-voice-typing-in-word.html)
+- [About and credits](https://gurpartapca-commits.github.io/bolo-word/about.html), [Privacy](https://gurpartapca-commits.github.io/bolo-word/privacy.html), [What's new](https://gurpartapca-commits.github.io/bolo-word/changelog.html)
 
 ## What it does
 - Punjabi speech to Gurmukhi text, live, with spoken punctuation (ਡੰਡੀ, ਕੌਮਾ, ਨਵੀਂ ਲਾਈਨ) and optional Gurmukhi numerals (੧੨੩).
@@ -33,4 +37,4 @@ Bolo Punjabi has no server, no account and no tracking. The user's text, History
 Microsoft Edge or Google Chrome with a microphone. Speech recognition is provided by the browser's speech service. In the Word desktop app the panel links to an Edge tab for speech.
 
 ## Licence and sources
-Word lists credit their sources in each file (Mahan Kosh by Bhai Kahan Singh Nabha; aspell-pa, GPL-2.0-or-later; Shabad OS database, CC BY-SA 4.0). Fonts Sant Lipi and Dasa are under the SIL Open Font License.
+Bolo Punjabi's code is open source under the MIT licence. Word lists credit their sources in each file (Mahan Kosh by Bhai Kahan Singh Nabha; aspell-pa, GPL-2.0-or-later; Shabad OS database, CC BY-SA 4.0). Fonts Sant Lipi and Dasa are under the SIL Open Font License.
