@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="3.6">
+<html lang="en" data-bolo-version="3.7">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -509,7 +509,7 @@ dialog .help > div { padding: 14px 16px 12px; }
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.6</span></div>
+    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.7</span></div>
     <div class="top-actions">
       <button class="chip-btn" id="historyBtn" type="button" title="Your earlier texts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span>
@@ -740,7 +740,7 @@ dialog .help > div { padding: 14px 16px 12px; }
     <ul>
       <li><b>Spelling you can trust:</b> checked against Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words) plus about 39,000 more: modern and spoken Punjabi, Gurbani, Vaaran Bhai Gurdas Ji, and poets from Waris Shah, Bulleh Shah and Shah Hussain to Bhai Vir Singh, Dhani Ram Chatrik and Shiv Kumar Batalvi.</li>
       <li><b>Fixes what speech services get wrong:</b> puts back dropped tone letters (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ), suggests the right tippi or bindi, offers Gurmukhi spellings for English words (phone → ਫ਼ੋਨ), knows every regular form of a word (ਲਿਖਦੀਆਂ, ਕਰਨਗੀਆਂ, ਕਰਵਾਉਣਾ) from the word patterns of Punjabi University, Patiala's morphological generator, used with permission.</li>
-      <li><b>Punjabi grammar check:</b> fixes sure slips as you speak (ਮੈਂ ਨੂੰ → ਮੈਨੂੰ) and suggests the rest (ਮੈਂ ਜਾਂਦਾ ਹੈ → ਹਾਂ, ਮੁੰਡਾ ਨੂੰ → ਮੁੰਡੇ ਨੂੰ), all inside your browser.</li>
+      <li><b>Punjabi grammar check:</b> fixes sure slips as you speak (ਮੈਂ ਨੂੰ → ਮੈਨੂੰ) and suggests the rest (ਮੈਂ ਜਾਂਦਾ ਹੈ → ਹਾਂ, ਮੇਰਾ ਭੈਣ → ਮੇਰੀ ਭੈਣ, ਮੁੰਡਾ ਨੂੰ → ਮੁੰਡੇ ਨੂੰ), all inside your browser.</li>
       <li><b>Write the way you speak:</b> say ਡੰਡੀ, ਕੌਮਾ or ਨਵੀਂ ਲਾਈਨ for punctuation; Gurmukhi numerals (੧੨੩) if you like; add your own names and words.</li>
       <li><b>15 Gurmukhi fonts</b>, from Gurbani-style Sant Lipi and Noto Serif Gurmukhi to fun ones like Baloo Paaji 2, Braah One and Langar.</li>
       <li><b>Private by design:</b> no server, no account, no tracking. Everything is saved only in your browser.</li>
@@ -750,15 +750,15 @@ dialog .help > div { padding: 14px 16px 12px; }
     <p class="about-links">Use it in Edge or Chrome · <a href="https://github.com/gurpartapca-commits/bolo-word" rel="noopener">Source, Word add-in and setup on GitHub</a></p>
   </section>
   <footer>
-    <div>Bolo Punjabi v3.6 · Your texts are saved only in this browser.</div>
+    <div>Bolo Punjabi v3.7 · Your texts are saved only in this browser.</div>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
-<script src="gurmukhi-rules.js?v=3.6"></script>
-<script src="grammar.js?v=3.6"></script>
+<script src="gurmukhi-rules.js?v=3.7"></script>
+<script src="grammar.js?v=3.7"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
@@ -1323,7 +1323,7 @@ dialog .help > div { padding: 14px 16px 12px; }
       sc.onload = () => ok(true); sc.onerror = () => ok(false);
       document.body.appendChild(sc);
     });
-    return Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js'), load('literary-words.js'), load('classical-words.js')]).then(async ([mkOk]) => {
+    return Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js'), load('literary-words.js'), load('classical-words.js'), load('gender-words.js')]).then(async ([mkOk]) => {
       const list = (v) => (v || '').split(' ').filter(Boolean);
       const mk = list(window.BOLO_VOCAB_PA), modern = list(window.BOLO_VOCAB_PA_MODERN);
       ABBR = new Set(list(window.BOLO_MK_ABBREVIATIONS));
@@ -1331,6 +1331,7 @@ dialog .help > div { padding: 14px 16px 12px; }
       const v = await window.BoloRules.buildVocab([modern, mk, window.BoloRules.DIALECT || [], list(window.BOLO_VOCAB_PA_LITERARY), list(window.BOLO_VOCAB_PA_CLASSICAL)]);
       MK_WORDS = mk; PA_WORDS = v.words; rank = v.rank; byLen = v.byLen; MODERN_COUNT = new Set(modern.map(N)).size;
       MODERN_NEW = PA_WORDS.length - MK_WORDS.length;
+      buildGender(window.BOLO_GENDER); delete window.BOLO_GENDER;
       delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_VOCAB_PA_LITERARY; delete window.BOLO_VOCAB_PA_CLASSICAL; delete window.BOLO_MK_ABBREVIATIONS;
       vocabState = mkOk ? 'ready' : 'failed';
       updateVocabStat();
@@ -1530,12 +1531,28 @@ dialog .help > div { padding: 14px 16px 12px; }
   }
 
   // ---------------- grammar check (grammar.js; runs in this browser) ----------------
+  // Noun genders and adjectives that change with gender (gender-words.js, from Punjabi University's analyser).
+  let GENDER = new Map(), INFL_ADJ = new Set();
+  function buildGender(g) {
+    if (!g) return;
+    for (const [k, v] of [['m', g.m], ['f', g.f]]) for (const w of (v || '').split(' ')) if (w) GENDER.set(N(w), k);
+    INFL_ADJ = new Set((g.a || '').split(' ').filter(Boolean).map(N));
+  }
+  // A form not in the list takes its gender from the word it comes from (ਕਿਤਾਬਾਂ → ਕਿਤਾਬ, ਮੁੰਡੇ → ਮੁੰਡਾ).
+  function genderOf(x) {
+    x = N(x);
+    if (GENDER.has(x)) return GENDER.get(x);
+    const tries = [[/ੀਆਂ$/, 'ੀ', null], [/ਾਂ$/, '', null], [/ਿਆਂ$/, 'ਾ', 'm'], [/ੇ$/, 'ਾ', 'm']];
+    for (const [re, to, only] of tries) if (re.test(x)) { const g = GENDER.get(x.replace(re, to)); if (g && (!only || g === only)) return g; }
+    return null;
+  }
   const grammarOpts = () => {
     const has = (x) => rank.has(N(x)) || mySet().has(N(x));
     return {
       has, known: (x) => known(x),
       base: (x) => (window.BoloRules && window.BoloRules.formBase(N(x), has)) || (has(x) ? N(x) : null),
       isModern: (x) => rank.get(N(x)) < MODERN_COUNT, abbr: ABBR,
+      gender: genderOf, inflAdj: (x) => INFL_ADJ.has(N(x)),
     };
   };
   let grammarIgnored = new Set();

@@ -81,3 +81,18 @@ test('Word panel: sure fixes go into the document, and the Grammar check fixes t
   await expect.poll(() => page.evaluate(() => __doc.text)).toBe('ਉਹ ਘਰ ਜਾਂਦਾ ਹੈ। ਮੈਂ ਘਰ ਜਾਂਦਾ ਹਾਂ।');
   await expect(page.locator('#grammarSum')).toContainText('No grammar problems found');
 });
+
+test('web page: gender agreement from Punjabi University noun genders, without false alarms on correct text', async ({ page, context }) => {
+  await openWeb(page, context);
+  await setText(page, T, 'ਮੇਰਾ ਭੈਣ ਆਈ। ਉਹ ਚੰਗਾ ਕੁੜੀ ਹੈ। ਕੁੜੀ ਘਰ ਜਾਂਦਾ ਹੈ। ਇਹ ਸਾਡਾ ਕਿਤਾਬ ਹੈ।');
+  await page.click('#grammarBtn');
+  const chip = (t) => page.locator('#grammarList li').filter({ has: page.locator('mark', { hasText: new RegExp('^' + t + '$') }) }).locator('.chip').first();
+  await expect(chip('ਮੇਰਾ')).toHaveText('ਮੇਰੀ');
+  await expect(chip('ਚੰਗਾ')).toHaveText('ਚੰਗੀ');
+  await expect(chip('ਜਾਂਦਾ')).toHaveText('ਜਾਂਦੀ');
+  await expect(chip('ਸਾਡਾ')).toHaveText('ਸਾਡੀ');
+  await chip('ਮੇਰਾ').click();
+  await expect(page.locator(T)).toHaveValue(/^ਮੇਰੀ ਭੈਣ ਆਈ।/);
+  await setText(page, T, 'ਮੇਰੀ ਭੈਣ ਦੀ ਕਿਤਾਬ ਨਵੀਂ ਹੈ। ਸਰਕਾਰ ਦੀ ਨੀਤੀ ਚੰਗੀ ਹੈ। ਮੁੰਡੇ ਦਾ ਘਰ ਵੱਡਾ ਹੈ। ਕੁੜੀ ਸਕੂਲ ਜਾਂਦੀ ਹੈ। ਲੋਕਾਂ ਦੀ ਘਰ ਵਾਪਸੀ ਹੋਈ। ਗਾਂਧੀ ਦੀ ਜਨਮ ਅਤੇ ਕਰਮ ਭੂਮੀ। ਪਹਿਲੀ ਸਤੰਬਰ ਨੂੰ ਆਓ।');
+  await expect(page.locator('#grammarSum')).toHaveText('No grammar problems found ✓');
+});
