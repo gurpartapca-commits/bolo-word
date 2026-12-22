@@ -61,7 +61,7 @@ One-time setting: **Settings → Pages → Build and deployment → Source: GitH
 
 ## Changing the version
 
-The version lives in `package.json` (`3.2.0` is shown as **3.2**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
+The version lives in `package.json` (`3.3.0` is shown as **3.3**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
 
 ## Files
 
