@@ -216,3 +216,24 @@ for (const where of ['web page', 'Word panel']) {
     expect((await page.locator('#unknownList li').first().locator(chips).allTextContents())[0]).toBe('ਜਾਂਦੀ');
   });
 }
+
+// Word endings from Punjabi University, Patiala's morphological generator: real forms are accepted, speech slips still flagged.
+const FORMS = 'ਲਿਖਦੀਆਂ ਸੁਣਨਗੇ ਬਣਦਿਆਂ ਖਾਈਦਾ ਆਏਗਾ ਕਰਵਾਉਣਾ ਲਿਖਵਾਉਂਦਾ ਕਹਿੰਦੋਂ ਛੋਟਿਆਂ ਕੁਰਸੀਓਂ ਆਲੂਆਂ ਉੱਠਦਿਆਂ ਕਮਾਏਗਾ ਕਰਨਗੀਆਂ ਭਰਾਉਂਦਾ ਵਿਸਾਰਨਗੇ ਜਗਣਗੇ ਝੂਲਦੀਆਂ';
+const SLIPS = ['ਕਰਣਗੇ', 'ਹੰਜੂਆਂ', 'ਸਮਜਦਾ', 'ਕਟਦੋਂ', 'ਕਰਦਿਓਂ', 'ਉਡੀਕਨਗੇ', 'ਸੀਖਾਉਂਦਾ'];
+for (const where of ['web page', 'Word panel']) {
+  test(`${where}: every regular word form is accepted, slips are still flagged`, async ({ page }) => {
+    if (where === 'web page') {
+      await offline(page);
+      await page.goto('index.html');
+      await expect(page.locator('#vocabStat')).toContainText('76,237');
+      await setText(page, '#transcript', FORMS + ' ' + SLIPS.join(' '));
+    } else {
+      await offline(page, fakeOffice({ platform: 'OfficeOnline' }));
+      await page.goto('taskpane.html');
+      await expect(page.locator('#vocabStat')).toContainText('76,237');
+      await page.evaluate((t) => { __doc.text = t; }, FORMS + ' ' + SLIPS.join(' '));
+    }
+    await page.click('#checkBtn');
+    await expect(page.locator('#unknownList .w')).toHaveText(SLIPS);
+  });
+}
