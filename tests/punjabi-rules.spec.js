@@ -162,3 +162,24 @@ test('Word panel: the spelling check offers the tone-letter spelling first', asy
   await expect(page.locator('#unknownList .w')).toHaveText(['ਹੰਜੂਆਂ']);
   expect((await page.locator('#unknownList li .chip:not(.small)').allTextContents())[0]).toBe('ਹੰਝੂਆਂ');
 });
+
+test('web page: the new Gurmukhi fonts are offered, load when chosen, and link to a download for Word', async ({ page }) => {
+  await offline(page);
+  await page.goto('index.html');
+  const opts = await page.locator('#font option').allTextContents();
+  for (const f of ['Hind Jalandhar', 'Google Sans', 'Sant Lipi', 'Braah One', 'BhuTuka Expanded One', 'Langar', 'Dasa', 'Baloo Paaji 2'])
+    expect(opts).toContain(f);
+  await expect(page.locator('#font optgroup[label="Fun and display"] option')).toHaveCount(5);
+  // A font served from this site loads for real and offers its .ttf to install.
+  await page.selectOption('#font', 'Dasa');
+  await expect(page.locator('#fontGet')).toHaveAttribute('href', 'assets/fonts/Dasa-Regular.ttf');
+  await expect.poll(() => page.evaluate(async () => { await document.fonts.load('20px "Dasa"', 'ਪੰਜਾਬੀ'); return document.fonts.check('20px "Dasa"', 'ਪੰਜਾਬੀ'); })).toBe(true);
+  for (const f of ['assets/fonts/SantLipi-VF.woff2', 'assets/fonts/SantLipi-VF.ttf', 'assets/fonts/Dasa-Regular.woff2', 'assets/fonts/LICENSE-Dasa.md', 'assets/fonts/LICENSE-SantLipi.txt'])
+    expect((await page.request.get(f)).ok()).toBe(true);
+  // A Google font links to its Google Fonts page.
+  await page.selectOption('#font', 'Braah One');
+  await expect(page.locator('#fontGet')).toHaveAttribute('href', 'https://fonts.google.com/specimen/Braah+One');
+  // Built-in Windows fonts need no download.
+  await page.selectOption('#font', 'Raavi');
+  await expect(page.locator('#fontGet')).toBeHidden();
+});
