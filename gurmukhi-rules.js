@@ -145,7 +145,9 @@
       const tail = nas + e;
       if (n.endsWith(tail) && L - tail.length >= 2) {
         const stem = n.slice(0, -tail.length), std = nasalFor(stem);
-        if (isCons(stem[stem.length - 1]) && has(stem + nas + 'ਾ') && (nas === std || !has(stem + std + 'ਾ'))) return stem + nas + 'ਾ';
+        const other = nas === 'ਣ' ? 'ਨ' : 'ਣ';
+        // The standard spelling counts even where the dictionary has only the old one (ਵਿਸਾਰਣਾ → ਵਿਸਾਰਨਾ, ਜਗਨਾ → ਜਗਣਾ).
+        if (isCons(stem[stem.length - 1]) && ((has(stem + nas + 'ਾ') && (nas === std || !has(stem + std + 'ਾ'))) || (nas === std && has(stem + other + 'ਾ')))) return has(stem + nas + 'ਾ') ? stem + nas + 'ਾ' : stem + other + 'ਾ';
       }
     }
     for (const e of VOWEL_VERB_ENDS) if (n.endsWith(e) && L - e.length >= 1) {
@@ -155,6 +157,7 @@
         // Causatives in -ਵਾਉਣਾ are regular whenever the plain verb is known (ਕਰਨਾ → ਕਰਵਾਉਣਾ, ਲਿਖਣਾ → ਲਿਖਵਾਉਣਾ).
         const c = stem.replace(/ਉ$/, '');
         if (c.endsWith('ਵਾ') && c.length >= 4 && inf(c.slice(0, -2))) return c + 'ਉਣਾ';
+        if (c.endsWith('ਾ') && c.length >= 3 && isCons(c[c.length - 2]) && inf(c.slice(0, -1))) return c + 'ਉਣਾ';   // ਖੜ੍ਹਨਾ → ਖੜ੍ਹਾਉਣਾ
       }
     }
     for (const e of SHORT_VERB_ENDS) if (n.endsWith(e) && L - e.length >= 1) {
@@ -176,14 +179,18 @@
     if (!base) return null;
     // If a tiny fix turns it into a known word that is not just another form of the same word (ਛੋਟਿਆਂ / ਛੋਟੀਆਂ),
     // it's more likely a slip than a rare form: don't accept it.
-    if (nearSpellings(n).some((v) => v !== n && v !== base && has(v) && (formBase(v, has) || v) !== base)) return null;
-    // A dropped ੱ ੰ ਂ counts against forms the rules build too, when it points to a modern word and this one is not:
+    // An old dictionary word does not make a modern word's form a slip (ਢੋਲਣਾ does not block ਡੋਲਦੀਆਂ).
+    if (nearSpellings(n).some((v) => { if (v === n || v === base || !has(v)) return false; const b = formBase(v, has) || v; return b !== base && formBase(b, has) !== base && !(isModern && isModern(base) && !isModern(b)); })) return null;
+    // A small slip counts against forms the rules build too, when it points to a modern word and this one is not:
     // ਕਟਦੋਂ (from the old spelling ਕਟਣਾ) is a slip for ਕੱਟਦੋਂ (ਕੱਟਣਾ), though neither form is listed.
-    if (isModern && !isModern(base)) {
-      const ch = [...n];
-      for (let i = 1; i <= ch.length; i++) for (const m of ['ੱ', 'ੰ', 'ਂ']) {
-        const v = norm(ch.slice(0, i).concat(m, ch.slice(i)).join(''));
-        if (v !== n && !has(v)) { const b = formBase(v, has); if (b && b !== base && isModern(b)) return null; }
+    // Also ਸੀਖਾਉਣਾ → ਸਿਖਾਉਣਾ, ਘੂੰਮਣਗੇ → ਘੁੰਮਣਗੇ.
+    // A base that only a rule builds (ਸੀਖਾਉਣਾ) also loses to a dictionary word nearby (ਸਿਖਾਉਣਾ); a ਣ/ਨ swap counts as a slip here.
+    const weak = (isModern && !isModern(base)) || !has(base);
+    if (weak) {
+      const swaps = [...n].flatMap((c, i) => (c === 'ਣ' || c === 'ਨ' ? [n.slice(0, i) + (c === 'ਣ' ? 'ਨ' : 'ਣ') + n.slice(i + 1)] : []));
+      for (const v of nearSpellings(n).concat(swaps)) if (v !== n && !has(v)) {
+        const b = formBase(v, has);
+        if (b && b !== base && formBase(b, has) !== base && ((isModern && isModern(b) && !isModern(base)) || (has(b) && !has(base)))) return null;
       }
     }
     return base;

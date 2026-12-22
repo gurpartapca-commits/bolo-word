@@ -218,8 +218,8 @@ for (const where of ['web page', 'Word panel']) {
 }
 
 // Word endings from Punjabi University, Patiala's morphological generator: real forms are accepted, speech slips still flagged.
-const FORMS = 'ਲਿਖਦੀਆਂ ਸੁਣਨਗੇ ਬਣਦਿਆਂ ਖਾਈਦਾ ਆਏਗਾ ਕਰਵਾਉਣਾ ਲਿਖਵਾਉਂਦਾ ਕਹਿੰਦੋਂ ਛੋਟਿਆਂ ਕੁਰਸੀਓਂ ਆਲੂਆਂ ਉੱਠਦਿਆਂ ਕਮਾਏਗਾ ਕਰਨਗੀਆਂ';
-const SLIPS = ['ਕਰਣਗੇ', 'ਹੰਜੂਆਂ', 'ਸਮਜਦਾ', 'ਕਟਦੋਂ', 'ਕਰਦਿਓਂ', 'ਉਡੀਕਨਗੇ'];
+const FORMS = 'ਲਿਖਦੀਆਂ ਸੁਣਨਗੇ ਬਣਦਿਆਂ ਖਾਈਦਾ ਆਏਗਾ ਕਰਵਾਉਣਾ ਲਿਖਵਾਉਂਦਾ ਕਹਿੰਦੋਂ ਛੋਟਿਆਂ ਕੁਰਸੀਓਂ ਆਲੂਆਂ ਉੱਠਦਿਆਂ ਕਮਾਏਗਾ ਕਰਨਗੀਆਂ ਭਰਾਉਂਦਾ ਵਿਸਾਰਨਗੇ ਜਗਣਗੇ ਝੂਲਦੀਆਂ';
+const SLIPS = ['ਕਰਣਗੇ', 'ਹੰਜੂਆਂ', 'ਸਮਜਦਾ', 'ਕਟਦੋਂ', 'ਕਰਦਿਓਂ', 'ਉਡੀਕਨਗੇ', 'ਸੀਖਾਉਂਦਾ'];
 for (const where of ['web page', 'Word panel']) {
   test(`${where}: every regular word form is accepted, slips are still flagged`, async ({ page }) => {
     if (where === 'web page') {
