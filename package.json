@@ -1,6 +1,7 @@
 {
   "name": "bolo-punjabi",
-  "version": "3.7.0",
+  "version": "3.8.0",
+  "license": "MIT",
   "private": true,
   "description": "Bolo Punjabi: speak Punjabi, get Gurmukhi text. Web page and Microsoft Word add-in.",
   "type": "module",
