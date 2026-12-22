@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="3.1">
+<html lang="en" data-bolo-version="3.2">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
@@ -7,8 +7,8 @@
 <title>Bolo Punjabi</title>
 <meta name="robots" content="noindex" />
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="bridge.js?v=3.1"></script>
-<script src="gurmukhi-rules.js?v=3.1"></script>
+<script src="bridge.js?v=3.2"></script>
+<script src="gurmukhi-rules.js?v=3.2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- Hindi and Urdu fonts load only when you switch to those languages. -->
@@ -329,7 +329,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <li>Check names, numbers and English words afterwards.</li>
       <li><kbd>Ctrl</kbd>+<kbd>M</kbd> starts or stops while this panel is focused.</li>
     </ul>
-    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v3.1</p>
+    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v3.2</p>
   </details>
 </div>
 
@@ -979,15 +979,13 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       s.onload = () => ok(true); s.onerror = () => ok(false);
       document.head.appendChild(s);
     });
-    loadVocab.p = Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js'), load('literary-words.js'), load('classical-words.js')]).then(([mkOk]) => {
-      const mk = (window.BOLO_VOCAB_PA || '').split(' ').filter(Boolean);
-      const modern = (window.BOLO_VOCAB_PA_MODERN || '').split(' ').filter(Boolean);
-      // Modern words first, so suggestions prefer modern spellings.
-      PA_WORDS = [...new Set([...modern, ...mk, ...((window.BoloRules && window.BoloRules.DIALECT) || []), ...(window.BOLO_VOCAB_PA_LITERARY || '').split(' ').filter(Boolean), ...(window.BOLO_VOCAB_PA_CLASSICAL || '').split(' ').filter(Boolean)].map(N))];
+    loadVocab.p = Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js'), load('literary-words.js'), load('classical-words.js')]).then(async ([mkOk]) => {
+      const list = (v) => (v || '').split(' ').filter(Boolean);
+      const mk = list(window.BOLO_VOCAB_PA), modern = list(window.BOLO_VOCAB_PA_MODERN);
+      // Modern words first, so suggestions prefer modern spellings. Built in small steps (no long tasks).
+      const v = await window.BoloRules.buildVocab([modern, mk, window.BoloRules.DIALECT || [], list(window.BOLO_VOCAB_PA_LITERARY), list(window.BOLO_VOCAB_PA_CLASSICAL)]);
+      PA_WORDS = v.words; rank = v.rank; byLen = v.byLen;
       MK_COUNT = mk.length; MODERN_NEW = PA_WORDS.length - mk.length;
-      rank = new Map(PA_WORDS.map((w, i) => [w, i]));
-      byLen = new Map();
-      PA_WORDS.forEach((w) => { const n = [...w].length; if (!byLen.has(n)) byLen.set(n, []); byLen.get(n).push(w); });
       ABBR = new Set((window.BOLO_MK_ABBREVIATIONS || '').split(' ').filter(Boolean));
       delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_VOCAB_PA_LITERARY; delete window.BOLO_VOCAB_PA_CLASSICAL; delete window.BOLO_MK_ABBREVIATIONS;
       updateVocabStat(!mkOk); return mkOk;
