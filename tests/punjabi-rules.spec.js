@@ -183,3 +183,36 @@ test('web page: the new Gurmukhi fonts are offered, load when chosen, and link t
   await page.selectOption('#font', 'Raavi');
   await expect(page.locator('#fontGet')).toBeHidden();
 });
+
+test('grammar rules: a lost ਹ, ੍ਹ or ੱ is put back while dictating (ਕੈਣਾ → ਕਹਿਣਾ, ਰੈਂਦਾ → ਰਹਿੰਦਾ, ਮਜ → ਮੱਝ)', async ({ page, context }) => {
+  await context.grantPermissions(['microphone']);
+  await page.addInitScript(FAKE_SPEECH);
+  await offline(page);
+  await page.goto('index.html');
+  await expect(page.locator('#vocabStat')).toContainText('76,237');
+  await setText(page, '#transcript', '');
+  await page.click('#mic');
+  await page.evaluate(() => __say('ਕੈਣਾ ਰੈਂਦਾ ਮਜ ਵੌਟੀ'));
+  await expect(page.locator('#transcript')).toHaveValue(/ਕਹਿਣਾ ਰਹਿੰਦਾ ਮੱਝ ਵਹੁਟੀ/);
+});
+
+for (const where of ['web page', 'Word panel']) {
+  test(`${where}: regular word forms of known words are accepted (grammar 5.4–5.16), slips still are not`, async ({ page }) => {
+    const words = 'ਸਮਝਾਂਗੇ ਸੰਭਾਲਦੀਆਂ ਪੁੱਛਾਂਗੀਆਂ ਲਿਖਾਂਗੀਆਂ ਜਾਦੀ';
+    if (where === 'web page') {
+      await offline(page);
+      await page.goto('index.html');
+      await expect(page.locator('#vocabStat')).toContainText('76,237');
+      await setText(page, '#transcript', words);
+    } else {
+      await offline(page, fakeOffice({ platform: 'OfficeOnline' }));
+      await page.goto('taskpane.html');
+      await expect(page.locator('#vocabStat')).toContainText('76,237');
+      await page.evaluate((t) => { __doc.text = t; }, words);
+    }
+    await page.click('#checkBtn');
+    await expect(page.locator('#unknownList .w')).toHaveText(['ਜਾਦੀ']);
+    const chips = where === 'web page' ? '.chip:not(.add):not(.skip)' : '.chip:not(.small)';
+    expect((await page.locator('#unknownList li').first().locator(chips).allTextContents())[0]).toBe('ਜਾਂਦੀ');
+  });
+}
