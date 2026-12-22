@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" data-bolo-version="2.8">
+<html lang="en" data-bolo-version="2.9">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Bolo Punjabi</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="bridge.js?v=2.8"></script>
-<script src="gurmukhi-rules.js?v=2.8"></script>
+<script src="bridge.js?v=2.9"></script>
+<script src="gurmukhi-rules.js?v=2.9"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- Hindi and Urdu fonts load only when you switch to those languages. -->
@@ -282,6 +282,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <div class="field">
         <label for="font">Font for new text</label>
         <select id="font"></select>
+        <small class="hint">Fonts after AnmolUni show in Word once installed on this computer. Get them from the Bolo web page (Settings → Font → Get this font for Word).</small>
       </div>
       <div class="field" id="enVariantWrap">
         <label for="enVariant">English accent</label>
@@ -327,7 +328,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <li>Check names, numbers and English words afterwards.</li>
       <li><kbd>Ctrl</kbd>+<kbd>M</kbd> starts or stops while this panel is focused.</li>
     </ul>
-    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v2.8</p>
+    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v2.9</p>
   </details>
 </div>
 
@@ -339,7 +340,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   const LANGS = {
     pa: {
       codes: ['pa-Guru-IN', 'pa-IN'], dir: 'ltr', name: 'Punjabi', html: 'pa',
-      fonts: ['Raavi', 'Nirmala UI', 'Noto Sans Gurmukhi', 'AnmolUni'],
+      fonts: ['Raavi', 'Nirmala UI', 'Noto Sans Gurmukhi', 'AnmolUni', 'Mukta Mahee', 'Anek Gurmukhi', 'Hind Jalandhar', 'Sant Lipi', 'Tiro Gurmukhi', 'Baloo Paaji 2', 'Braah One', 'BhuTuka Expanded One', 'Langar', 'Dasa'],
       marks: ['।', ',', '?', '!'],
       cmds: [
         [['ਡੰਡੀ', 'ਪੂਰਨ ਵਿਰਾਮ', 'ਫੁੱਲ ਸਟਾਪ'], '।'],
