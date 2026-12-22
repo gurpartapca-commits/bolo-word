@@ -492,8 +492,9 @@ dialog .help > div { padding: 14px 16px 12px; }
 .about li { margin: 3px 0; }
 .about b { color: var(--ink); }
 .about a { color: inherit; }
-.privacy { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: #e7f4ee; color: #14513a; font-size: 14.5px; line-height: 1.5; border: 1px solid #bfe1d1; }
-.privacy svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+/* Privacy note: a strip along the bottom of the text sheet, visible but out of the way. */
+.privacy { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 9px 14px; background: #e7f4ee; color: #14513a; font-size: 13px; line-height: 1.45; border-top: 1px solid #bfe1d1; }
+.privacy svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
 .privacy a { color: inherit; }
 @media (prefers-color-scheme: dark) { .privacy { background: #12352a; color: #bfe9d5; border-color: #1f5541; } }
 #vocabStat { display: block; min-height: 4.8em; }
@@ -516,8 +517,6 @@ dialog .help > div { padding: 14px 16px 12px; }
   </header>
 
   <h1 class="sr">Bolo Punjabi: speak Punjabi, get Gurmukhi text</h1>
-
-  <p class="privacy" id="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b>100% private.</b> Bolo has no server and no account: your text, History and words are saved only in this browser. We never receive, store or see anything you say or type, and no one else can either. <a href="#privacyMore">How speech works</a></span></p>
 
   <div class="updatenote" id="updateNote" hidden><span>A new version of Bolo is ready.</span><button class="btn primary" type="button" id="updateBtn">Reload now</button></div>
   <div class="banner" id="banner" role="alert"></div>
@@ -557,6 +556,7 @@ dialog .help > div { padding: 14px 16px 12px; }
         <p class="example-note" id="exampleNote" hidden>This is example text. <button type="button" id="clearExample">Clear it and start</button></p>
         <textarea id="transcript" spellcheck="false" aria-label="Transcript" placeholder="ਇੱਥੇ ਤੁਹਾਡੀ ਗੱਲ ਲਿਖੀ ਜਾਵੇਗੀ…"></textarea>
       </div>
+      <p class="privacy" id="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b>100% private.</b> No server, no account: your text, History and words stay only in this browser. We never receive, store or see what you say or type, and no one else can. <a href="#privacyMore">How speech works</a></span></p>
     </section>
     <aside class="side">
       <!-- mic -->

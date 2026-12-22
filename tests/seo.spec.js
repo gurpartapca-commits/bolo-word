@@ -43,8 +43,10 @@ test('privacy note is shown prominently and described for search engines', async
   await page.goto('index.html');
   await expect(page.locator('#privacy')).toBeVisible();
   await expect(page.locator('#privacy')).toContainText('100% private');
-  const box = await page.locator('#privacy').boundingBox();
-  expect(box.y).toBeLessThan(200);                                   // near the top, not buried
+  // It sits right under the text box: visible, but not taking the top of the page.
+  const note = await page.locator('#privacy').boundingBox(), text = await page.locator('#transcript').boundingBox();
+  expect(note.y).toBeGreaterThanOrEqual(text.y + text.height - 1);
+  expect(note.y - (text.y + text.height)).toBeLessThan(40);
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   expect(ld[1].mainEntity.some((q) => /private/i.test(q.name))).toBe(true);
 });
