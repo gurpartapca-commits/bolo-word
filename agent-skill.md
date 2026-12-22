@@ -14,6 +14,7 @@ Open: https://gurpartapca-commits.github.io/bolo-word/
 | Tool | What it does | Changes the page? |
 |---|---|---|
 | `check_punjabi_spelling` `{ text }` | Lists unknown words with suggested corrections | No |
+| `check_punjabi_grammar` `{ text }` | Lists grammar issues (pronoun forms, verb agreement, nouns before postpositions, repeated words, ਡੰਡੀ and spacing) with fixes, each marked certain or not | No |
 | `fix_punjabi_spelling` `{ text }` | Returns corrected text: restores dropped tone letters (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ), fixes tippi/bindi and one-letter slips when exactly one known word fits, normalises ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼ | No |
 | `get_bolo_text` | Reads the writing sheet and the language | No |
 | `set_bolo_text` `{ text, mode }` | Puts text in the sheet (`replace` or `append`) | Yes |

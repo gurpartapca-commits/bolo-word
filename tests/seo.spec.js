@@ -60,7 +60,9 @@ test('AI agents: WebMCP tools are registered and work; ARD manifest and skill ar
   await page.goto('index.html');
   await expect(page.locator('#vocabStat')).toContainText('76,237');
   const names = await page.evaluate(() => Object.keys(window.__tools).sort());
-  expect(names).toEqual(['check_punjabi_spelling', 'fix_punjabi_spelling', 'get_bolo_text', 'set_bolo_language', 'set_bolo_text']);
+  expect(names).toEqual(['check_punjabi_grammar', 'check_punjabi_spelling', 'fix_punjabi_spelling', 'get_bolo_text', 'set_bolo_language', 'set_bolo_text']);
+  const gram = await page.evaluate(async () => JSON.parse(await window.__tools.check_punjabi_grammar.execute({ text: 'ਮੈਂ ਨੂੰ ਪਤਾ ਹੈ' })));
+  expect(gram.issues[0]).toMatchObject({ text: 'ਮੈਂ ਨੂੰ', fixes: ['ਮੈਨੂੰ'], certain: true });
   const check = await page.evaluate(async () => JSON.parse(await window.__tools.check_punjabi_spelling.execute({ text: 'ਹੰਜੂਆਂ ਪੰਜਾਬ ਮੈੰ' })));
   expect(check.unknownWords.map((u) => u.word)).toEqual(['ਹੰਜੂਆਂ', 'ਮੈੰ']);
   expect(check.unknownWords[0].suggestions[0]).toBe('ਹੰਝੂਆਂ');
