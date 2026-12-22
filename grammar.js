@@ -219,6 +219,110 @@
       }
     }
 
+    // 3b. Gender agreement, using the noun genders from Punjabi University's morphological analyser
+    //     (gender-words.js). opts.gender(w) → 'm' | 'f' | null; opts.inflAdj(w) → true for adjectives in ਾ/ੀ/ੇ.
+    const gender = opts.gender || (() => null);
+    const inflAdj = opts.inflAdj || (() => false);
+    // The noun a word goes with: the next word, or the one after an adjective (ਮੇਰੀ ਛੋਟੀ ਭੈਣ).
+    // A compound (ਲੋਕਾਂ ਦੀ ਘਰ ਵਾਪਸੀ): the second noun is the head when the word agrees with it and no
+    // postposition follows it (ਦਾ ਕਿਤਾਬ ਮੇਜ਼ ਉੱਤੇ is not a compound).
+    const compoundAfter = (k, wantG) => {
+      const nx = toks[k + 1];
+      if (!nx || !adjacent(text, toks[k], nx) || gender(nx.w) !== wantG) return false;
+      const after = toks[k + 2];
+      return !(after && adjacent(text, nx, after) && POSTP.has(after.w));
+    };
+    // The noun must end its phrase: next comes a postposition, a verb, ਹੈ/ਸੀ, punctuation or the end —
+    // never another noun (ਦੀ ਜਨਮ ਤਰੀਕ, ਦਾ ਵੋਟ ਬੈਂਕ) or ਅਤੇ (ਦੀ ਜਨਮ ਅਤੇ ਕਰਮ ਭੂਮੀ).
+    // If a verb follows, its own gender must agree with the noun's (ਮੇਰਾ ਭੈਣ ਆਈ: ਆਈ confirms ਭੈਣ is feminine;
+    // ਦੀ ਜੰਗ ਲੜੀ: ਲੜੀ shows ਜੰਗ is used as feminine here, so the dictionary gender is not trusted).
+    const verbGender = (w) => (/(ੀ|ਈ|ੀਆਂ|ਈਆਂ)$/.test(w) ? 'f' : /(ਾ|ਿਆ|ੇ|ਏ)$/.test(w) ? 'm' : null);
+    const phraseEnds = (k, g) => {
+      const nx = toks[k + 1];
+      if (nx && /[-–—]/.test(gap(text, toks[k], nx))) return false;   // ਯੁੱਧ-ਨੀਤੀ: a hyphenated compound
+      if (!nx || !adjacent(text, toks[k], nx)) return true;
+      // Only ਹੈ/ਸੀ or an agreeing verb: after a postposition the ਦਾ/ਦੀ often belongs to a later noun
+      // (ਪਸ਼ੂਆਂ ਦੀ ਦੁੱਧ ਦੀ ਪੈਦਾਵਾਰ, ਕਰਨ ਦੀ ਕੇਂਦਰ ਨੂੰ ਅਪੀਲ).
+      if (AUX.has(nx.w)) return true;
+      return !gender(nx.w) && /(ਣਾ|ਨਾ)$/.test(base(nx.w) || '') && !/(ਣਾ|ਨਾ)$/.test(nx.w) && verbGender(nx.w) === g;
+    };
+    const headAfter = (i) => {
+      for (let k = i + 1; k <= i + 2 && k < toks.length; k++) {
+        if (!adjacent(text, toks[k - 1], toks[k])) return null;
+        const g = gender(toks[k].w);
+        if (g) return !NO_GENDER_CHECK.has(toks[k].w) && phraseEnds(k, g) ? { tok: toks[k], g, k } : null;
+        if (!inflAdj(toks[k].w)) return null;
+      }
+      return null;
+    };
+    // Words that look like adjectives in ਾ/ੀ but do not change, or mostly mean "very" (ਬੜਾ ਮੁਸ਼ਕਲ).
+    // Nouns for people (gender follows the person), dates and times, and nouns whose gender varies in use.
+    const NO_GENDER_CHECK = new Set(['ਮੈਂਬਰ', 'ਕੈਪਟਨ', 'ਡਾਕਟਰ', 'ਮਹਿਮਾਨ', 'ਦੋਸਤ', 'ਆਗੂ', 'ਨੇਤਾ', 'ਲੀਡਰ', 'ਪ੍ਰਧਾਨ', 'ਸਕੱਤਰ', 'ਅਧਿਕਾਰੀ', 'ਖਿਡਾਰੀ', 'ਵਿਅਕਤੀ', 'ਮਰੀਜ਼', 'ਵਕੀਲ', 'ਜੱਜ', 'ਕਵੀ', 'ਲੇਖਕ', 'ਪਾਠਕ', 'ਸਾਥੀ', 'ਯਾਰ', 'ਮਿੱਤਰ', 'ਗੁਆਂਢੀ', 'ਰਿਸ਼ਤੇਦਾਰ', 'ਕਰਮਚਾਰੀ', 'ਮੁਲਾਜ਼ਮ', 'ਸੇਵਾਦਾਰ', 'ਸੇਵਕ', 'ਮਾਸਟਰ', 'ਨੌਜਵਾਨ', 'ਬਾਲ', 'ਬੱਚੇ', 'ਇਨਸਾਨ', 'ਮਨੁੱਖ', 'ਵਾਸੀ', 'ਨਿਵਾਸੀ', 'ਦਰਸ਼ਕ', 'ਯਾਤਰੀ', 'ਪਾਤਰ', 'ਨਾਇਕ', 'ਸੰਪਾਦਕ', 'ਪ੍ਰੋਫ਼ੈਸਰ', 'ਸਰਜਨ', 'ਐਕਟਰ', 'ਮਾਲਕ', 'ਦੁਸ਼ਮਣ', 'ਗਵਾਹ', 'ਏਜੰਟ',
+      'ਜਨਵਰੀ', 'ਫਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਅਪਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ', 'ਸੋਮਵਾਰ', 'ਮੰਗਲਵਾਰ', 'ਬੁੱਧਵਾਰ', 'ਵੀਰਵਾਰ', 'ਸ਼ੁੱਕਰਵਾਰ', 'ਸ਼ਨੀਵਾਰ', 'ਐਤਵਾਰ', 'ਸਾਲ', 'ਸਾਲਾਂ', 'ਮਹੀਨੇ', 'ਦਿਨ', 'ਦਿਨਾਂ', 'ਹਫ਼ਤੇ', 'ਘੰਟੇ', 'ਮਿੰਟ', 'ਵਜੇ', 'ਸਮਾਂ', 'ਵਕਤ', 'ਲੱਖ', 'ਕਰੋੜ', 'ਹਜ਼ਾਰ',
+      'ਸ਼ੰਕਾ', 'ਪ੍ਰਤੀਕ', 'ਅੰਸ਼', 'ਸੂਚਕ', 'ਪ੍ਰਤੀਨਿਧ', 'ਸ਼ਰਨ', 'ਲੋਕ', 'ਕਿਸਮ', 'ਜ਼ਹਿਰ', 'ਮੰਦਰ', 'ਜੰਗ', 'ਪ੍ਰਵਾਹ', 'ਉਦਾਹਰਨ', 'ਕਲਿਆਣ', 'ਪਾਰਕ', 'ਕੋਰਟ', 'ਕਾਰ', 'ਫੋਟੋ', 'ਵੋਟ', 'ਪਾਠ', 'ਸ਼ਰਾਬ', 'ਕੁਲ', 'ਸੁਆਗਤ', 'ਮੌਕਾ', 'ਸਾਹ']);
+    const NOT_INFL = new Set(['ਭਲਾ', 'ਭਲੀ', 'ਭਲੇ', 'ਕਾਲੀ', 'ਪਹਿਲਾ', 'ਪਹਿਲੀ', 'ਪਹਿਲੇ', 'ਦੂਜਾ', 'ਦੂਜੀ', 'ਦੂਜੇ', 'ਤੀਜਾ', 'ਤੀਜੀ', 'ਤੀਜੇ', 'ਚੌਥਾ', 'ਚੌਥੀ', 'ਚੌਥੇ', 'ਦੂਸਰਾ', 'ਦੂਸਰੀ', 'ਦੂਸਰੇ', 'ਤੀਸਰਾ', 'ਤੀਸਰੀ', 'ਤੀਸਰੇ', 'ਅਗਲਾ', 'ਅਗਲੀ', 'ਅਗਲੇ', 'ਪਿਛਲਾ', 'ਪਿਛਲੀ', 'ਪਿਛਲੇ','ਵਧੇਰੇ', 'ਭਾਰੀ', 'ਭਾਰਾ', 'ਭਾਰੇ', 'ਬੜਾ', 'ਬੜੀ', 'ਬੜੇ', 'ਬਹੁਤਾ', 'ਬਹੁਤੀ', 'ਬਹੁਤੇ', 'ਥੋੜ੍ਹਾ', 'ਥੋੜ੍ਹੀ', 'ਥੋੜ੍ਹੇ', 'ਐਸਾ', 'ਐਸੀ', 'ਐਸੇ', 'ਅਜਿਹਾ', 'ਅਜਿਹੀ', 'ਅਜਿਹੇ']);
+    const POSS = /^(ਮੇਰ|ਤੇਰ|ਸਾਡ|ਤੁਹਾਡ|ਆਪਣ|ਉਸਦ|ਉਹਦ|ਇਸਦ|ਉਨ੍ਹਾਂਦ|ਇਨ੍ਹਾਂਦ)(ਾ|ੀ|ੇ|ੀਆਂ)$/;
+    const isPlural = (w) => /(ਾਂ|ੀਆਂ|ਈਆਂ|ਵਾਂ)$/.test(w);
+    for (let i = 0; i < toks.length; i++) {
+      const t = toks[i];
+      // (a) ਦਾ/ਦੀ/ਦੇ/ਦੀਆਂ and ਮੇਰਾ/ਮੇਰੀ… must match the gender of the noun they describe.
+      const gen = GEN[t.w] ? '' : (t.w.match(POSS) || [])[1];
+      if (GEN[t.w] || gen) {
+        if (i === 0 && GEN[t.w]) continue;
+        // only ਦਾ ↔ ਦੀ (and ਮੇਰਾ ↔ ਮੇਰੀ): ਦੇ / ਦੀਆਂ in real text usually belong to a word further on
+        if (!/(ਾ|ੀ)$/.test(t.w)) continue;
+        const h = headAfter(i);
+        if (!h) continue;
+        if (compoundAfter(h.k, /^(ੀ|ੀਆਂ)$/.test(GEN[t.w] || t.w.slice((gen || '').length)) ? 'f' : 'm')) continue;
+        const stem = GEN[t.w] ? 'ਦ' : gen, end = GEN[t.w] ? GEN[t.w] : t.w.slice(gen.length);
+        const fem = end === 'ੀ' || end === 'ੀਆਂ';
+        if (h.g === 'f' && !fem) {
+          // ਦੇ before a feminine noun is also "give" (ਉਸ ਨੂੰ ਦੇ ਦਿਓ): only when the next word is the noun itself
+          if (t.w === 'ਦੇ' && h.k !== i + 1) continue;
+          const want = stem + (isPlural(h.tok.w) ? 'ੀਆਂ' : 'ੀ');
+          add(t.s, t.e, [want], false, 'gender', `${h.tok.w} is feminine, so ${want} (not ${t.w}).`);
+        } else if (h.g === 'm' && fem) {
+          const want = h.tok.w.endsWith('ਾ') ? [stem + 'ਾ'] : h.tok.w.endsWith('ੇ') || isPlural(h.tok.w) ? [stem + 'ੇ'] : [stem + 'ਾ', stem + 'ੇ'];
+          add(t.s, t.e, want, false, 'gender', `${h.tok.w} is masculine, so ${want.join(' or ')} (not ${t.w}).`);
+        }
+        continue;
+      }
+      // (b) Adjectives in ਾ / ੀ before a noun: ਚੰਗਾ ਕੁੜੀ → ਚੰਗੀ ਕੁੜੀ, ਵੱਡੀ ਘਰ → ਵੱਡਾ ਘਰ.
+      if (inflAdj(t.w) && !NOT_INFL.has(t.w) && toks[i + 1] && adjacent(text, t, toks[i + 1])) {
+        const n = toks[i + 1], g = gender(n.w);
+        if (!g || NO_GENDER_CHECK.has(n.w) || !phraseEnds(i + 1, g)) continue;
+        if (compoundAfter(i + 1, /(ੀ|ੀਂ|ੀਆਂ)$/.test(t.w) ? 'f' : 'm')) continue;   // compound
+        // ਨਵਾਂ / ਨਵੀਂ / ਨਵੇਂ keep their bindi
+        const nasal = /(ਾਂ|ੀਂ|ੇਂ)$/.test(t.w), stem = t.w.replace(/(ੀਆਂ|ਾਂ|ੀਂ|ੇਂ|ਾ|ੀ|ੇ)$/, ''), end = t.w.slice(stem.length).replace('ਂ', '');
+        const form = (v) => stem + v + (nasal && v !== 'ੀਆਂ' ? 'ਂ' : '');
+        if (g === 'f' && (end === 'ਾ' || end === 'ੇ')) {
+          const want = form(isPlural(n.w) ? 'ੀਆਂ' : 'ੀ');
+          if (inflAdj(want) || known(want)) add(t.s, t.e, [want], false, 'gender', `${n.w} is feminine, so ${want}.`);
+        } else if (g === 'm' && (end === 'ੀ' || end === 'ੀਆਂ')) {
+          const want = form(n.w.endsWith('ੇ') || isPlural(n.w) ? 'ੇ' : 'ਾ');
+          if (inflAdj(want) || known(want)) add(t.s, t.e, [want], false, 'gender', `${n.w} is masculine, so ${want}.`);
+        }
+      }
+    }
+    // (c) A noun subject and the participle: ਕੁੜੀ ਘਰ ਜਾਂਦਾ ਹੈ → ਜਾਂਦੀ ਹੈ. Short, plain clauses only.
+    for (const sent of sents) for (const cl of clauses(text, sent)) {
+      if (cl.length < 3 || cl.length > 6) continue;
+      const subj = cl[0], g = gender(subj.w);
+      if (!g || isPlural(subj.w) || /ੇ$/.test(subj.w)) continue;          // singular, direct form only
+      const last = cl[cl.length - 1], part = cl[cl.length - 2];
+      if (!PRESENT_AUX.has(last.w) && !['ਸੀ'].includes(last.w)) continue;
+      if (last.w !== 'ਹੈ' && last.w !== 'ਸੀ') continue;
+      if (!adjacent(text, part, last)) continue;
+      if (cl.slice(1, -2).some((t) => POSTP.has(t.w) || /^(ਚ|ਚੋਂ|ਤੇ|ਵਿੱਚੋਂ|ਵਿਚੋਂ|ਕੋਲੋਂ|ਵੱਲੋਂ)$/.test(t.w) || AUX.has(t.w) || OTHER_SUBJECT.has(t.w) || pron(t.w) || isVerb(t.w))) continue;
+      if (NO_GENDER_CHECK.has(subj.w)) continue;
+      let want = null;
+      if (g === 'f' && /ਦਾ$/.test(part.w) && isVerb(part.w)) want = part.w.slice(0, -1) + 'ੀ';
+      else if (g === 'm' && /ਦੀ$/.test(part.w) && isVerb(part.w)) want = part.w.slice(0, -1) + 'ਾ';
+      else if (g === 'f' && part.w === 'ਰਿਹਾ') want = 'ਰਹੀ';
+      else if (g === 'm' && part.w === 'ਰਹੀ') want = 'ਰਿਹਾ';
+      if (want && known(want)) add(part.s, part.e, [want], false, 'gender', `${subj.w} is ${g === 'f' ? 'feminine' : 'masculine'}, so ${want}.`);
+    }
+
     // 4. ਕਿ / ਕੀ.
     for (let i = 0; i < toks.length; i++) {
       const t = toks[i];

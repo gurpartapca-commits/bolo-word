@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="3.6">
+<html lang="en" data-bolo-version="3.7">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
@@ -7,9 +7,9 @@
 <title>Bolo Punjabi</title>
 <meta name="robots" content="noindex" />
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="bridge.js?v=3.6"></script>
-<script src="gurmukhi-rules.js?v=3.6"></script>
-<script src="grammar.js?v=3.6"></script>
+<script src="bridge.js?v=3.7"></script>
+<script src="gurmukhi-rules.js?v=3.7"></script>
+<script src="grammar.js?v=3.7"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- Hindi and Urdu fonts load only when you switch to those languages. -->
@@ -342,7 +342,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <li>Check names, numbers and English words afterwards.</li>
       <li><kbd>Ctrl</kbd>+<kbd>M</kbd> starts or stops while this panel is focused.</li>
     </ul>
-    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v3.6</p>
+    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v3.7</p>
   </details>
 </div>
 
@@ -992,7 +992,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       s.onload = () => ok(true); s.onerror = () => ok(false);
       document.head.appendChild(s);
     });
-    loadVocab.p = Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js'), load('literary-words.js'), load('classical-words.js')]).then(async ([mkOk]) => {
+    loadVocab.p = Promise.all([load('mahan-kosh-words.js'), load('punjabi-common-words.js'), load('literary-words.js'), load('classical-words.js'), load('gender-words.js')]).then(async ([mkOk]) => {
       const list = (v) => (v || '').split(' ').filter(Boolean);
       const mk = list(window.BOLO_VOCAB_PA), modern = list(window.BOLO_VOCAB_PA_MODERN);
       // Modern words first, so suggestions prefer modern spellings. Built in small steps (no long tasks).
@@ -1000,6 +1000,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       PA_WORDS = v.words; rank = v.rank; byLen = v.byLen; MODERN_COUNT = new Set(modern.map(N)).size;
       MK_COUNT = mk.length; MODERN_NEW = PA_WORDS.length - mk.length;
       ABBR = new Set((window.BOLO_MK_ABBREVIATIONS || '').split(' ').filter(Boolean));
+      buildGender(window.BOLO_GENDER); delete window.BOLO_GENDER;
       delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_VOCAB_PA_LITERARY; delete window.BOLO_VOCAB_PA_CLASSICAL; delete window.BOLO_MK_ABBREVIATIONS;
       updateVocabStat(!mkOk); return mkOk;
     });
@@ -1301,12 +1302,28 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   }
 
   // ---------------- grammar check (grammar.js; runs in this panel) ----------------
+  // Noun genders and adjectives that change with gender (gender-words.js, from Punjabi University's analyser).
+  let GENDER = new Map(), INFL_ADJ = new Set();
+  function buildGender(g) {
+    if (!g) return;
+    for (const [k, v] of [['m', g.m], ['f', g.f]]) for (const w of (v || '').split(' ')) if (w) GENDER.set(N(w), k);
+    INFL_ADJ = new Set((g.a || '').split(' ').filter(Boolean).map(N));
+  }
+  // A form not in the list takes its gender from the word it comes from (ਕਿਤਾਬਾਂ → ਕਿਤਾਬ, ਮੁੰਡੇ → ਮੁੰਡਾ).
+  function genderOf(x) {
+    x = N(x);
+    if (GENDER.has(x)) return GENDER.get(x);
+    const tries = [[/ੀਆਂ$/, 'ੀ', null], [/ਾਂ$/, '', null], [/ਿਆਂ$/, 'ਾ', 'm'], [/ੇ$/, 'ਾ', 'm']];
+    for (const [re, to, only] of tries) if (re.test(x)) { const g = GENDER.get(x.replace(re, to)); if (g && (!only || g === only)) return g; }
+    return null;
+  }
   const grammarOpts = () => {
     const has = (x) => rank.has(N(x)) || mySet().has(N(x));
     return {
       has, known: (x) => known(x),
       base: (x) => (window.BoloRules && window.BoloRules.formBase(N(x), has)) || (has(x) ? N(x) : null),
       isModern: (x) => rank.get(N(x)) < MODERN_COUNT, abbr: ABBR,
+      gender: genderOf, inflAdj: (x) => INFL_ADJ.has(N(x)),
     };
   };
   const TIDY = new Set(['space', 'danda']);
