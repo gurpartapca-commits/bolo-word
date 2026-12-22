@@ -300,5 +300,5 @@
     return { words, rank, byLen };
   }
 
-  window.BoloRules = { norm, nasalFix, toneVariants, hVariants, restoreVariants, inflectionBase, hasMisplacedSihari, fixSihariOrder, legacyCandidate, isLatin, english, buildVocab, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
+  window.BoloRules = { norm, formBase, nasalFix, toneVariants, hVariants, restoreVariants, inflectionBase, hasMisplacedSihari, fixSihariOrder, legacyCandidate, isLatin, english, buildVocab, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
 })();

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-bolo-version="3.5">
+<html lang="en" data-bolo-version="3.6">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Bolo Punjabi – Free Punjabi Voice Typing &amp; Gurmukhi Dictation | ਬੋਲੋ ਪੰਜਾਬੀ</title>
 <meta name="description" content="Free Punjabi voice typing: speak Punjabi and get Gurmukhi text (ਪੰਜਾਬੀ ਬੋਲ ਕੇ ਲਿਖੋ). Gurmukhi dictation in your browser and Microsoft Word, spell-checked with Bhai Kahan Singh Nabha's Mahan Kosh." />
-<meta name="keywords" content="Punjabi voice typing, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, Punjabi typing online, voice to Gurmukhi, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, ਪੰਜਾਬੀ ਟਾਈਪਿੰਗ, Mahan Kosh, Bhai Kahan Singh Nabha, Punjabi spell check, Word add-in Punjabi, Hindi voice typing, Urdu voice typing, AnmolLipi to Unicode, old Punjabi font converter" />
+<meta name="keywords" content="Punjabi voice typing, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, Punjabi typing online, voice to Gurmukhi, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, ਪੰਜਾਬੀ ਟਾਈਪਿੰਗ, Mahan Kosh, Bhai Kahan Singh Nabha, Punjabi spell check, Word add-in Punjabi, Hindi voice typing, Urdu voice typing, AnmolLipi to Unicode, old Punjabi font converter, Punjabi grammar checker, Gurmukhi grammar check" />
 <meta name="author" content="gurpartapca-commits" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="canonical" href="https://gurpartapca-commits.github.io/bolo-word/" />
@@ -74,6 +74,7 @@
    "Spelling checked against Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words) plus about 39,000 more: modern, spoken and regional Punjabi, Gurbani (Sri Guru Granth Sahib Ji), Vaaran Bhai Gurdas Ji, and poets such as Waris Shah, Bulleh Shah, Shah Hussain, Sultan Bahu, Bhai Vir Singh, Dhani Ram Chatrik, Prof. Puran Singh and Shiv Kumar Batalvi",
    "Puts back tone letters the speech service drops (ਘ ਝ ਢ ਧ ਭ), e.g. ਹੰਜੂਆਂ to ਹੰਝੂਆਂ",
    "Tippi and bindi (ੰ ਂ) suggestions and one standard form for ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼",
+   "Punjabi grammar check in the browser: fixes sure slips while dictating (ਮੈਂ ਨੂੰ to ਮੈਨੂੰ) and suggests verb agreement, noun forms before postpositions and sentence punctuation",
    "English words spoken in Punjabi get a Gurmukhi spelling (phone to ਫ਼ੋਨ)",
    "Spoken punctuation: say ਡੰਡੀ, ਕੌਮਾ, ਨਵੀਂ ਲਾਈਨ",
    "Gurmukhi numerals (੧੨੩) option",
@@ -85,7 +86,7 @@
    "Works offline once opened (except the speech itself)",
    "100% private: no server, no account, no tracking; text, History and words are saved only in your browser"
   ],
-  "keywords": "Punjabi voice typing, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, Punjabi typing by voice, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, Mahan Kosh, Bhai Kahan Singh Nabha, Word add-in, Punjabi spell check, AnmolLipi to Unicode",
+  "keywords": "Punjabi voice typing, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, Punjabi typing by voice, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, Mahan Kosh, Bhai Kahan Singh Nabha, Word add-in, Punjabi spell check, Punjabi grammar checker, AnmolLipi to Unicode",
   "author": {
    "@type": "Person",
    "name": "gurpartapca-commits",
@@ -363,6 +364,11 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 .chip:hover { border-color: var(--thread); color: var(--thread); }
 .chip.add, .chip.skip { font-family: var(--font-ui); font-size: 12.5px; }
 .chip.skip { color: var(--muted); }
+.gram .ctx { flex-basis: 100%; font-family: "Noto Sans Gurmukhi", var(--font-ui); font-size: 16px; line-height: 1.6; }
+.gram .ctx mark { background: none; color: inherit; text-decoration: underline wavy #3b82f6; text-underline-offset: 5px; font-weight: 600; }
+.gram .ctx mark.ins { text-decoration: none; border-bottom: 2px dashed #3b82f6; padding: 0 3px; }
+.gram .msg { flex-basis: 100%; color: var(--muted); font-size: 12.5px; }
+.gram .sure { font-size: 11px; font-weight: 600; color: #15803d; border: 1px solid currentColor; border-radius: 999px; padding: 0 6px; }
 
 /* ---------- help ---------- */
 .help { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 34px; }
@@ -503,7 +509,7 @@ dialog .help > div { padding: 14px 16px 12px; }
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.5</span></div>
+    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.6</span></div>
     <div class="top-actions">
       <button class="chip-btn" id="historyBtn" type="button" title="Your earlier texts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span>
@@ -621,17 +627,26 @@ dialog .help > div { padding: 14px 16px 12px; }
           </div>
           <div class="vocab-actions">
             <button class="btn" id="checkBtn" type="button" aria-expanded="false" aria-controls="checkPanel">Check words</button>
+            <button class="btn" id="grammarBtn" type="button" aria-expanded="false" aria-controls="grammarPanel">Grammar</button>
             <button class="btn" id="myWordsBtn" type="button" aria-expanded="false" aria-controls="myPanel">My words <span class="pill" id="myCount">0</span></button>
             <button class="btn" id="puBtn" type="button" aria-expanded="false" aria-controls="puPanel">More tools</button>
           </div>
           <label class="toggle small"><input type="checkbox" id="autofix" /> Fix one-letter slips automatically while I speak</label>
           <label class="toggle small"><input type="checkbox" id="tonefix" /> Put back ਘ ਝ ਢ ਧ ਭ that the speech service drops (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ)</label>
+          <label class="toggle small"><input type="checkbox" id="grammarfix" /> Fix sure grammar slips while I speak (ਮੈਂ ਨੂੰ → ਮੈਨੂੰ, spacing around ।)</label>
           <label class="toggle small"><input type="checkbox" id="autolearn" /> Learn new words from text I copy or download</label>
 
           <div class="panel" id="checkPanel" hidden>
             <p class="panel-sum" id="checkSum"></p>
             <ul class="unknowns" id="unknownList"></ul>
             <div class="panel-actions"><button class="btn" id="learnAll" type="button" hidden>They're all correct: add them to my words</button></div>
+          </div>
+
+          <div class="panel" id="grammarPanel" hidden>
+            <p class="panel-sum" id="grammarSum"></p>
+            <ul class="unknowns gram" id="grammarList"></ul>
+            <div class="panel-actions"><button class="btn" id="grammarSure" type="button" hidden>Fix all sure ones</button></div>
+            <p class="panel-sum">Checked in this browser, against the rules of standard Punjabi. Suggestions are only offered where a rule is clear; your text is never sent anywhere.</p>
           </div>
 
           <div class="panel" id="puPanel" hidden>
@@ -724,7 +739,8 @@ dialog .help > div { padding: 14px 16px 12px; }
     <p>Bolo Punjabi turns spoken Punjabi into Gurmukhi text. Press the mic, speak, and edit, copy, print or download what you said as a Word file. It also works inside Microsoft Word as a free add-in, and handles Hindi, Urdu and English too. Free, no signup; your text stays in this browser.</p>
     <ul>
       <li><b>Spelling you can trust:</b> checked against Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words) plus about 39,000 more: modern and spoken Punjabi, Gurbani, Vaaran Bhai Gurdas Ji, and poets from Waris Shah, Bulleh Shah and Shah Hussain to Bhai Vir Singh, Dhani Ram Chatrik and Shiv Kumar Batalvi.</li>
-      <li><b>Fixes what speech services get wrong:</b> puts back dropped tone letters (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ), suggests the right tippi or bindi, offers Gurmukhi spellings for English words (phone → ਫ਼ੋਨ), and knows every regular form of a word (ਲਿਖਦੀਆਂ, ਕਰਨਗੀਆਂ, ਕਰਵਾਉਣਾ) from the word patterns of Punjabi University, Patiala's morphological generator, used with permission.</li>
+      <li><b>Fixes what speech services get wrong:</b> puts back dropped tone letters (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ), suggests the right tippi or bindi, offers Gurmukhi spellings for English words (phone → ਫ਼ੋਨ), knows every regular form of a word (ਲਿਖਦੀਆਂ, ਕਰਨਗੀਆਂ, ਕਰਵਾਉਣਾ) from the word patterns of Punjabi University, Patiala's morphological generator, used with permission.</li>
+      <li><b>Punjabi grammar check:</b> fixes sure slips as you speak (ਮੈਂ ਨੂੰ → ਮੈਨੂੰ) and suggests the rest (ਮੈਂ ਜਾਂਦਾ ਹੈ → ਹਾਂ, ਮੁੰਡਾ ਨੂੰ → ਮੁੰਡੇ ਨੂੰ), all inside your browser.</li>
       <li><b>Write the way you speak:</b> say ਡੰਡੀ, ਕੌਮਾ or ਨਵੀਂ ਲਾਈਨ for punctuation; Gurmukhi numerals (੧੨੩) if you like; add your own names and words.</li>
       <li><b>15 Gurmukhi fonts</b>, from Gurbani-style Sant Lipi and Noto Serif Gurmukhi to fun ones like Baloo Paaji 2, Braah One and Langar.</li>
       <li><b>Private by design:</b> no server, no account, no tracking. Everything is saved only in your browser.</li>
@@ -734,14 +750,15 @@ dialog .help > div { padding: 14px 16px 12px; }
     <p class="about-links">Use it in Edge or Chrome · <a href="https://github.com/gurpartapca-commits/bolo-word" rel="noopener">Source, Word add-in and setup on GitHub</a></p>
   </section>
   <footer>
-    <div>Bolo Punjabi v3.5 · Your texts are saved only in this browser.</div>
+    <div>Bolo Punjabi v3.6 · Your texts are saved only in this browser.</div>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
-<script src="gurmukhi-rules.js?v=3.5"></script>
+<script src="gurmukhi-rules.js?v=3.6"></script>
+<script src="grammar.js?v=3.6"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
@@ -949,10 +966,23 @@ dialog .help > div { padding: 14px 16px 12px; }
     const focused = document.activeElement === ta;
     const start = focused ? ta.selectionStart : userCaret ? userCaret[0] : ta.value.length;
     const end = focused ? ta.selectionEnd : userCaret ? userCaret[1] : ta.value.length;
-    const before = ta.value.slice(0, start), after = ta.value.slice(end);
+    let before = ta.value.slice(0, start);
+    const after = ta.value.slice(end);
     const needSpace = before && !/[\s\n]$/.test(before) && !/^[\n।,?!.۔،؟]/.test(chunk);
-    let piece = (needSpace ? ' ' : '') + chunk;
+    let piece = (needSpace ? ' ' : '') + chunk, restore = '';
     if (after && !/^[\s\n।,?!.۔،؟]/.test(after) && !/\n$/.test(piece)) piece += ' ';
+    // Sure grammar fixes while speaking (ਮੈਂ ਨੂੰ → ਮੈਨੂੰ), looking at the last few words too, since a phrase can
+    // end with ਮੈਂ and the next start with ਨੂੰ. What it changes becomes part of the phrase, so Undo restores it.
+    if (fromSpeech && lang === 'pa' && $('grammarfix').checked && window.BoloGrammar) {
+      const sentStart = Math.max(before.lastIndexOf('।'), before.lastIndexOf('?'), before.lastIndexOf('!'), before.lastIndexOf('\n')) + 1;
+      let from = Math.max(sentStart, before.length - 40);
+      while (from > sentStart && !/\s/.test(before[from - 1])) from--;
+      const tail = before.slice(from), joined = tail + piece, fixed = window.BoloGrammar.fixFirm(joined, grammarOpts());
+      if (fixed !== joined) {
+        if (fixed.startsWith(tail)) piece = fixed.slice(tail.length);
+        else { restore = tail; before = before.slice(0, from); piece = fixed; }
+      }
+    }
     if (lang.startsWith('en') && (!before.trim() || /[.?!]\s*$|\n\s*$/.test(before))) {
       piece = piece.replace(/^(\s*)(\p{Ll})/u, (m, sp, c) => sp + c.toUpperCase());
     }
@@ -961,7 +991,7 @@ dialog .help > div { padding: 14px 16px 12px; }
     ta.setSelectionRange(pos, pos);
     if (focused || userCaret) userCaret = [pos, pos];
     if (fromSpeech) {
-      undoStack.push({ at: before.length, piece });
+      undoStack.push({ at: before.length, piece, restore });
       if (undoStack.length > 50) undoStack.shift();
       spokenWords += wordCount(piece);
     }
@@ -975,8 +1005,9 @@ dialog .help > div { padding: 14px 16px 12px; }
     if (!last) return;
     let at = ta.value.slice(last.at, last.at + last.piece.length) === last.piece ? last.at : ta.value.lastIndexOf(last.piece);
     if (at < 0) { toast('That text has been changed since, so it can’t be undone here'); undoStack = []; onTextChange(); return; }
-    ta.value = ta.value.slice(0, at) + ta.value.slice(at + last.piece.length);
-    ta.setSelectionRange(at, at); if (userCaret) userCaret = [at, at];
+    const back = last.restore || '';
+    ta.value = ta.value.slice(0, at) + back + ta.value.slice(at + last.piece.length);
+    ta.setSelectionRange(at + back.length, at + back.length); if (userCaret) userCaret = [at + back.length, at + back.length];
     spokenWords = Math.max(0, spokenWords - wordCount(last.piece));
     onTextChange();
   }
@@ -1448,6 +1479,7 @@ dialog .help > div { padding: 14px 16px 12px; }
         : vocabState === 'loading' ? `Loading Bhai Kahan Singh Nabha's Mahan Kosh… · ${n} of yours` : `Bhai Kahan Singh Nabha's Mahan Kosh didn't load · ${n} of your words`)
       : `${n} of your words for this language`;
     $('checkBtn').disabled = !hasVocab();
+    $('grammarBtn').disabled = lang !== 'pa' || !PA_WORDS.length;
   }
 
   function replaceAll(from, to) {
@@ -1496,6 +1528,77 @@ dialog .help > div { padding: 14px 16px 12px; }
       list.append(li);
     }
   }
+
+  // ---------------- grammar check (grammar.js; runs in this browser) ----------------
+  const grammarOpts = () => {
+    const has = (x) => rank.has(N(x)) || mySet().has(N(x));
+    return {
+      has, known: (x) => known(x),
+      base: (x) => (window.BoloRules && window.BoloRules.formBase(N(x), has)) || (has(x) ? N(x) : null),
+      isModern: (x) => rank.get(N(x)) < MODERN_COUNT, abbr: ABBR,
+    };
+  };
+  let grammarIgnored = new Set();
+  const gKey = (i) => `${i.rule}|${i.text}|${ta.value.slice(Math.max(0, i.start - 12), i.end + 12)}`;
+  const TIDY = new Set(['space', 'danda']);
+  function applyGrammar(list) {
+    const ok = list.filter((i) => ta.value.slice(i.start, i.end) === i.text);
+    if (!ok.length) return 0;
+    ta.value = window.BoloGrammar.applyFixes(ta.value, ok.map((i) => Object.assign({}, i, { fixes: [i.pick || i.fixes[0]] })));
+    userCaret = null; onTextChange();
+    return ok.length;
+  }
+  function renderGrammar() {
+    const list = $('grammarList');
+    list.innerHTML = '';
+    if (lang !== 'pa' || !window.BoloGrammar) { $('grammarSum').textContent = 'The grammar check is for Punjabi.'; $('grammarSure').hidden = true; return; }
+    if (!ta.value.trim()) { $('grammarSum').textContent = 'Nothing to check yet.'; $('grammarSure').hidden = true; return; }
+    const issues = window.BoloGrammar.check(ta.value, grammarOpts()).filter((i) => !grammarIgnored.has(gKey(i)));
+    const tidy = issues.filter((i) => i.firm && TIDY.has(i.rule)), rest = issues.filter((i) => !(i.firm && TIDY.has(i.rule)));
+    $('grammarSum').textContent = issues.length
+      ? `${rest.length} suggestion${rest.length === 1 ? '' : 's'}` + (tidy.length ? ` and ${tidy.length} spacing fix${tidy.length === 1 ? '' : 'es'}` : '') + '. Pick a fix, or Ignore it if you meant it.'
+      : 'No grammar problems found ✓';
+    $('grammarSure').hidden = !issues.some((i) => i.firm);
+    if (tidy.length) {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="ctx"></span><span class="msg"></span>';
+      li.querySelector('.ctx').textContent = `Spacing and । in ${tidy.length} place${tidy.length === 1 ? '' : 's'}`;
+      li.querySelector('.msg').textContent = 'No space before । ? , and one after; । (ਡੰਡੀ) instead of "." or "|"; one space between words.';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip add'; b.textContent = 'Tidy';
+      b.addEventListener('click', () => { const n = applyGrammar(tidy); renderGrammar(); toast(`Tidied ${n} place${n === 1 ? '' : 's'}`); });
+      li.append(b); list.append(li);
+    }
+    for (const it of rest.slice(0, 60)) {
+      const li = document.createElement('li');
+      const ctx = document.createElement('span'); ctx.className = 'ctx';
+      const a = Math.max(0, ta.value.lastIndexOf(' ', Math.max(0, it.start - 22)));
+      const z = ta.value.indexOf(' ', Math.min(ta.value.length, it.end + 22));
+      const m = document.createElement('mark'); m.textContent = it.text || '+'; if (!it.text) m.className = 'ins';
+      ctx.append((a > 0 ? '…' : '') + ta.value.slice(a, it.start).trimStart(), m, ta.value.slice(it.end, z < 0 ? undefined : z) + (z < 0 ? '' : '…'));
+      li.append(ctx);
+      if (it.firm) { const sure = document.createElement('span'); sure.className = 'sure'; sure.textContent = 'sure'; li.append(sure); }
+      for (const f of it.fixes) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = f.trim() || f;
+        b.title = it.text ? `Change “${it.text}” to “${f}”` : `Add “${f}”`;
+        b.addEventListener('click', () => { if (applyGrammar([Object.assign({}, it, { pick: f })])) toast('Fixed'); renderGrammar(); });
+        li.append(b);
+      }
+      const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'chip skip'; skip.textContent = 'Ignore';
+      skip.addEventListener('click', () => { grammarIgnored.add(gKey(it)); renderGrammar(); });
+      li.append(skip);
+      const msg = document.createElement('span'); msg.className = 'msg'; msg.textContent = it.msg;
+      li.append(msg);
+      list.append(li);
+    }
+  }
+  $('grammarBtn').addEventListener('click', () => togglePanel($('grammarBtn'), $('grammarPanel'), () => { grammarIgnored = new Set(); renderGrammar(); }));
+  $('grammarSure').addEventListener('click', () => {
+    const sure = window.BoloGrammar.check(ta.value, grammarOpts()).filter((i) => i.firm && !grammarIgnored.has(gKey(i)));
+    const n = applyGrammar(sure); renderGrammar(); toast(`Fixed ${n} sure slip${n === 1 ? '' : 's'}`);
+  });
+  ta.addEventListener('input', () => { if (!$('grammarPanel').hidden) { clearTimeout(ta._gk); ta._gk = setTimeout(renderGrammar, 600); } });
+  $('grammarfix').checked = store.get('grammarfix', true);
+  $('grammarfix').addEventListener('change', () => store.set('grammarfix', $('grammarfix').checked));
 
   function togglePanel(btn, panel, onOpen) {
     const open = panel.hidden;
@@ -1878,6 +1981,18 @@ dialog .help > div { padding: 14px 16px 12px; }
             }
             return { unknownWords: [...seen].map(([word, count]) => ({ word, count, suggestions: suggest(word, 2, 3).map((x) => x.w) })), wordsChecked: words(text).length };
           }));
+        }
+      },
+      {
+        name: 'check_punjabi_grammar',
+        description: 'Check Punjabi (Gurmukhi) grammar with the rules of standard Punjabi: pronoun forms before postpositions (ਮੈਂ ਨੂੰ → ਮੈਨੂੰ), agreement of the verb with ਮੈਂ / ਅਸੀਂ / ਤੂੰ / ਤੁਸੀਂ, nouns before postpositions (ਮੁੰਡਾ ਨੂੰ → ਮੁੰਡੇ ਨੂੰ), repeated words, ਡੰਡੀ and spacing. Returns each issue with suggested fixes and whether the fix is certain. Runs in the browser; does not change anything.',
+        inputSchema: { type: 'object', properties: { text: { type: 'string', description: 'Punjabi text in Gurmukhi script to check.' } }, required: ['text'] },
+        annotations: { readOnlyHint: true },
+        async execute({ text }) {
+          await vocabReady();
+          return JSON.stringify(asPunjabi(() => ({
+            issues: window.BoloGrammar.check(String(text || ''), grammarOpts()).map((i) => ({ text: i.text, start: i.start, end: i.end, fixes: i.fixes, certain: i.firm, why: i.msg })),
+          })));
         }
       },
       {
