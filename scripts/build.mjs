@@ -15,6 +15,7 @@ const SITE_FILES = [
   'index.html', 'taskpane.html', 'listen.html', 'commands.html',
   'bridge.js', 'gurmukhi-rules.js', 'sw.js', 'mahan-kosh-words.js', 'punjabi-common-words.js', 'literary-words.js', 'classical-words.js', 'manifest.xml', '.nojekyll',
   'sitemap.xml', 'llms.txt', 'site.webmanifest',
+  'google63005edf68a463dc.html',   // Google Search Console ownership check: keep this file
 ];
 const PAGES = ['index.html', 'taskpane.html', 'listen.html'];
 

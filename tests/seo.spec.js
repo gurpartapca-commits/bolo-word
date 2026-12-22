@@ -31,3 +31,9 @@ test('Word-only pages stay out of search results', async ({ page }) => {
     expect(html, p).toContain('<meta name="robots" content="noindex" />');
   }
 });
+
+test('Google Search Console verification file is published unchanged', async ({ page }) => {
+  const res = await page.request.get('google63005edf68a463dc.html');
+  expect(res.ok()).toBe(true);
+  expect(await res.text()).toBe('google-site-verification: google63005edf68a463dc.html');
+});
