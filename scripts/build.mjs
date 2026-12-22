@@ -14,6 +14,7 @@ const out = path.resolve(args.includes('--out') ? args[args.indexOf('--out') + 1
 const SITE_FILES = [
   'index.html', 'taskpane.html', 'listen.html', 'commands.html',
   'bridge.js', 'gurmukhi-rules.js', 'sw.js', 'mahan-kosh-words.js', 'punjabi-common-words.js', 'literary-words.js', 'classical-words.js', 'manifest.xml', '.nojekyll',
+  'sitemap.xml', 'llms.txt', 'site.webmanifest',
 ];
 const PAGES = ['index.html', 'taskpane.html', 'listen.html'];
 
@@ -45,6 +46,11 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 for (const f of SITE_FILES) await cp(f, path.join(out, f));
 await cp('assets', path.join(out, 'assets'), { recursive: true });
+
+// sitemap: the date of the commit being published
+let lastmod = new Date().toISOString().slice(0, 10);
+try { lastmod = execSync('git log -1 --format=%cs', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || lastmod; } catch {}
+await writeFile(path.join(out, 'sitemap.xml'), (await readFile('sitemap.xml', 'utf8')).replaceAll('__LASTMOD__', lastmod));
 
 for (const page of PAGES) {
   let html = await readFile(path.join(out, page), 'utf8');
