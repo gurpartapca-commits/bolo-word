@@ -101,20 +101,27 @@
   // so loading 115,000 words never freezes typing or scrolling (no long tasks).
   async function buildVocab(lists) {
     const pause = () => (window.scheduler && scheduler.yield ? scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
-    let t = performance.now();
-    const tick = async (i) => { if ((i & 1023) === 0 && performance.now() - t > 25) { await pause(); t = performance.now(); } };
+    const STEP = 4096;                                  // words per step; a step takes a few milliseconds
     const seen = new Set(), words = [];
-    for (const list of lists) for (let i = 0; i < list.length; i++) {
-      const w = norm(list[i]);
-      if (w && !seen.has(w)) { seen.add(w); words.push(w); }
-      await tick(i);
+    for (const list of lists) {
+      for (let i = 0; i < list.length; i += STEP) {
+        const end = Math.min(i + STEP, list.length);
+        for (let j = i; j < end; j++) {
+          const w = norm(list[j]);
+          if (w && !seen.has(w)) { seen.add(w); words.push(w); }
+        }
+        await pause();
+      }
     }
     const rank = new Map(), byLen = new Map();
-    for (let i = 0; i < words.length; i++) {
-      const w = words[i], n = [...w].length;
-      rank.set(w, i);
-      let b = byLen.get(n); if (!b) byLen.set(n, (b = [])); b.push(w);
-      await tick(i);
+    for (let i = 0; i < words.length; i += STEP) {
+      const end = Math.min(i + STEP, words.length);
+      for (let j = i; j < end; j++) {
+        const w = words[j], n = w.length;               // Gurmukhi letters are single UTF-16 units, so length = letters
+        rank.set(w, j);
+        let b = byLen.get(n); if (!b) byLen.set(n, (b = [])); b.push(w);
+      }
+      await pause();
     }
     return { words, rank, byLen };
   }
