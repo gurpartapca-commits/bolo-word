@@ -67,13 +67,16 @@ One-time setting: **Settings → Pages → Build and deployment → Source: GitH
 
 ## Changing the version
 
-The version lives in `package.json` (`3.7.0` is shown as **3.7**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
+The version lives in `package.json` (`3.8.0` is shown as **3.8**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `index.html` | The web page |
+| `pa/index.html` | The same introduction in Punjabi, for people who search in Gurmukhi |
+| `anmollipi-to-unicode.html`, `punjabi-spell-check.html`, `punjabi-grammar-check.html`, `punjabi-voice-typing-in-word.html` | A page for each tool, so each can be found in search on its own (the old-font converter works on that page too) |
+| `about.html`, `privacy.html`, `changelog.html`, `site.css` | Who makes Bolo and its sources, the full privacy notice, and every release (add each new version to `changelog.html`) |
 | `taskpane.html` | The panel inside Word |
 | `listen.html` | The small listening window (Word in the browser) and the linked browser tab (Word app) |
 | `bridge.js` | Links the Word app to a browser tab for speech (handshake via ntfy.sh, encrypted) |
@@ -104,6 +107,10 @@ The version lives in `package.json` (`3.7.0` is shown as **3.7**). When it chang
 - Grey text is what it's still hearing; finished phrases go into the document.
 - Say the punctuation (ਡੰਡੀ → ।, ਕੌਮਾ → , , ਨਵੀਂ ਲਾਈਨ → new line) or use the punctuation buttons.
 - **Raavi** and **Nirmala UI** come with Windows; other Gurmukhi fonts must be installed on the computer to show in Word (use **Get this font for Word** on the web page).
+
+## Licence
+
+Bolo Punjabi's code is open source under the [MIT licence](LICENSE). The word lists, fonts and the old-font converter come from other sources and keep their own terms, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Punjabi University, Patiala's data is used with the university's permission.
 
 ## Run the checks on your own computer
 

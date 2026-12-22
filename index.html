@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="3.7">
+<html lang="en" data-bolo-version="3.8">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -9,6 +9,9 @@
 <meta name="author" content="gurpartapca-commits" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="canonical" href="https://gurpartapca-commits.github.io/bolo-word/" />
+<link rel="alternate" hreflang="en" href="https://gurpartapca-commits.github.io/bolo-word/" />
+<link rel="alternate" hreflang="pa" href="https://gurpartapca-commits.github.io/bolo-word/pa/" />
+<link rel="alternate" hreflang="x-default" href="https://gurpartapca-commits.github.io/bolo-word/" />
 <meta name="theme-color" content="#c0245e" />
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
@@ -384,6 +387,7 @@ table.cmds td { padding: 6px 0; border-bottom: 1px solid var(--line); vertical-a
 table.cmds tr:last-child td { border-bottom: 0; }
 table.cmds td:last-child { text-align: right; font-weight: 700; padding-left: 12px; white-space: nowrap; color: var(--thread); }
 footer { color: var(--muted); font-size: 13px; margin-top: 30px; padding-top: 16px; display: grid; gap: 12px; justify-items: center; text-align: center; }
+footer .footlinks a { color: inherit; }
 footer .phulkari { width: 160px; height: 10px; background-size: 10px 10px; opacity: .6; }
 kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--card); }
 
@@ -509,7 +513,7 @@ dialog .help > div { padding: 14px 16px 12px; }
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.7</span></div>
+    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.8</span></div>
     <div class="top-actions">
       <button class="chip-btn" id="historyBtn" type="button" title="Your earlier texts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span>
@@ -694,7 +698,7 @@ dialog .help > div { padding: 14px 16px 12px; }
         <li>Speak naturally. Pause briefly between sentences.</li>
         <li>Fix anything by typing, then copy or download. You can keep talking while you edit.</li>
       </ol>
-      <p class="muted">Punjabi vocabulary: about 76,000 words from Bhai Kahan Singh Nabha's Mahan Kosh, plus any words you add. Works best in the latest Chrome or Edge, online. Your speech is processed by the browser's speech service; this page keeps your text only on your device.</p>
+      <p class="muted">Punjabi vocabulary: about 115,000 words, from Bhai Kahan Singh Nabha's Mahan Kosh (76,237), modern Punjabi, Gurbani and Punjabi poets, plus any words you add. Works best in the latest Chrome or Edge, online. Your speech is processed by the browser's speech service; this page keeps your text only on your device.</p>
     </div>
     <div>
       <h2><span class="num">2</span>Say the punctuation</h2>
@@ -712,7 +716,7 @@ dialog .help > div { padding: 14px 16px 12px; }
       </ul>
     </div>
   </section>
-      <p class="muted-note">Shortcuts: <kbd>Ctrl</kbd>+<kbd>M</kbd> start/stop · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copy all · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> undo last phrase. Your texts are kept only in this browser. Version 2.2.</p>
+      <p class="muted-note">Shortcuts: <kbd>Ctrl</kbd>+<kbd>M</kbd> start/stop · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copy all · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> undo last phrase. Your texts are kept only in this browser. Version <span id="helpVersion">3.8</span> · <a href="changelog.html">What's new</a>.</p>
     </div>
   </dialog>
 
@@ -747,21 +751,23 @@ dialog .help > div { padding: 14px 16px 12px; }
       <li><b>Keeps your work:</b> History, backup and restore, and it opens without internet once visited.</li>
     </ul>
     <p id="privacyMore"><b>Your privacy:</b> Bolo is a page that runs entirely in your browser. There is no Bolo server, no account and no tracking, so your text, History and My words never leave this computer except when you copy, download or share them yourself. To turn speech into text, your browser uses its own speech service (Microsoft's in Edge, Google's in Chrome), the same one its built-in voice typing uses; Bolo never receives the audio or the text.</p>
-    <p class="about-links">Use it in Edge or Chrome · <a href="https://github.com/gurpartapca-commits/bolo-word" rel="noopener">Source, Word add-in and setup on GitHub</a></p>
+    <p class="about-links">Use it in Edge or Chrome · <a href="pa/" lang="pa" hreflang="pa">ਪੰਜਾਬੀ ਵਿੱਚ ਪੜ੍ਹੋ</a> · <a href="punjabi-voice-typing-in-word.html">Punjabi voice typing in Word</a> · <a href="punjabi-spell-check.html">Punjabi spell check</a> · <a href="punjabi-grammar-check.html">Punjabi grammar check</a> · <a href="anmollipi-to-unicode.html">AnmolLipi to Unicode converter</a> · <a href="https://github.com/gurpartapca-commits/bolo-word" rel="noopener">Source on GitHub</a></p>
   </section>
   <footer>
-    <div>Bolo Punjabi v3.7 · Your texts are saved only in this browser.</div>
+    <div>Bolo Punjabi v3.8 · Your texts are saved only in this browser.</div>
+    <nav class="footlinks" aria-label="About Bolo"><a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="changelog.html">What's new</a> · <a href="https://github.com/gurpartapca-commits/bolo-word/issues" rel="noopener">Report a problem</a></nav>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
-<script src="gurmukhi-rules.js?v=3.7"></script>
-<script src="grammar.js?v=3.7"></script>
+<script src="gurmukhi-rules.js?v=3.8"></script>
+<script src="grammar.js?v=3.8"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
+  { const hv = document.getElementById('helpVersion'); if (hv && VERSION) hv.textContent = VERSION.split('+')[0]; }
   // ---------------- languages ----------------
   const LANGS = {
     pa: {
