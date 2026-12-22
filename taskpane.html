@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="3.5">
+<html lang="en" data-bolo-version="3.6">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
@@ -7,8 +7,9 @@
 <title>Bolo Punjabi</title>
 <meta name="robots" content="noindex" />
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="bridge.js?v=3.5"></script>
-<script src="gurmukhi-rules.js?v=3.5"></script>
+<script src="bridge.js?v=3.6"></script>
+<script src="gurmukhi-rules.js?v=3.6"></script>
+<script src="grammar.js?v=3.6"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- Hindi and Urdu fonts load only when you switch to those languages. -->
@@ -173,6 +174,11 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
 .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 9px; font-family: var(--script); font-size: 15px; }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
 .chip.small { font-family: var(--ui); font-size: 12px; }
+.gram .ctx { flex-basis: 100%; font-family: var(--script); font-size: 15px; line-height: 1.6; }
+.gram .ctx mark { background: none; color: inherit; text-decoration: underline wavy #3b82f6; text-underline-offset: 4px; font-weight: 600; }
+.gram .ctx mark.ins { text-decoration: none; border-bottom: 2px dashed #3b82f6; padding: 0 3px; }
+.gram .msg { flex-basis: 100%; color: var(--muted); font-size: 11.5px; }
+.gram .sure { font-size: 10.5px; font-weight: 600; color: #15803d; border: 1px solid currentColor; border-radius: 999px; padding: 0 6px; }
 .chip.skip { color: var(--muted); }
 .pill { display: inline-block; min-width: 1.6em; padding: 0 6px; border-radius: 999px; background: var(--soft); font-size: 11px; font-weight: 400; text-align: center; color: var(--muted); }
 #myWordsText { width: 100%; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; background: var(--panel); font-family: var(--script); font-size: 16px; line-height: 1.6; resize: vertical; }
@@ -260,6 +266,12 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
         <span class="tally" id="vocabStat">Loading Bhai Kahan Singh Nabha's Mahan Kosh…</span>
       </div>
       <button class="btn" type="button" id="checkBtn" disabled>Check</button>
+      <button class="btn" type="button" id="grammarBtn" disabled>Grammar</button>
+    </div>
+    <div id="grammarOut" hidden>
+      <p class="note" id="grammarSum"></p>
+      <ul class="unknowns gram" id="grammarList"></ul>
+      <div class="row" id="grammarActs" hidden><button class="btn" type="button" id="grammarSure">Fix all sure ones</button></div>
     </div>
     <div id="checkOut" hidden>
       <p class="note" id="checkSum"></p>
@@ -293,6 +305,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <label class="toggle"><input type="checkbox" id="spoken" checked /> Spoken punctuation</label>
       <label class="toggle"><input type="checkbox" id="autofix" /> Fix one-letter slips automatically while I speak</label>
       <label class="toggle"><input type="checkbox" id="tonefix" /> Put back ਘ ਝ ਢ ਧ ਭ the speech service drops</label>
+      <label class="toggle"><input type="checkbox" id="grammarfix" /> Fix sure grammar slips while I speak <span lang="pa">(ਮੈਂ ਨੂੰ → ਮੈਨੂੰ)</span></label>
       <label class="toggle" id="fillersWrap"><input type="checkbox" id="fillers" checked /> Remove filler words (um, uh)</label>
       <div class="field azure" id="azureBox">
         <label for="azKey">Azure Speech (for the Word app)</label>
@@ -329,7 +342,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       <li>Check names, numbers and English words afterwards.</li>
       <li><kbd>Ctrl</kbd>+<kbd>M</kbd> starts or stops while this panel is focused.</li>
     </ul>
-    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v3.5</p>
+    <p class="tally" id="verNote" style="margin:8px 0 0">Bolo panel v3.6</p>
   </details>
 </div>
 
@@ -1157,13 +1170,17 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
       const m = mySet();
       text = text.replace(WORD_RE, (w) => toneFix(w, m) || w);
     }
-    if (!$('autofix').checked || !hasVocab()) return text;
-    const mine = mySet();
-    return text.replace(WORD_RE, (w) => {
-      if (!isGur(w) || known(w, mine) || [...w].length < 3) return w;
-      const s = suggest(w, 1, 2);
-      return s.length && s[0].d <= 1 && (s.length === 1 || s[1].d > s[0].d) ? s[0].w : w;
-    });
+    if ($('autofix').checked && hasVocab()) {
+      const mine = mySet();
+      text = text.replace(WORD_RE, (w) => {
+        if (!isGur(w) || known(w, mine) || [...w].length < 3) return w;
+        const s = suggest(w, 1, 2);
+        return s.length && s[0].d <= 1 && (s.length === 1 || s[1].d > s[0].d) ? s[0].w : w;
+      });
+    }
+    // Sure grammar fixes (ਮੈਂ ਨੂੰ → ਮੈਨੂੰ, spacing around ।) on each phrase.
+    if (lang === 'pa' && $('grammarfix').checked && window.BoloGrammar && hasVocab()) text = window.BoloGrammar.fixFirm(text, grammarOpts());
+    return text;
   }
 
   function updateVocabStat(failed) {
@@ -1174,6 +1191,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
         : failed ? `Bhai Kahan Singh Nabha's Mahan Kosh didn't load · ${n} of your words` : "Loading Bhai Kahan Singh Nabha's Mahan Kosh…")
       : `${n} of your words for ${L().name}`;
     $('checkBtn').disabled = !hasVocab();
+    $('grammarBtn').disabled = lang !== 'pa' || !PA_WORDS.length;
     $('checkBtn').textContent = mode === 'draft' ? 'Check draft' : 'Check document';
   }
 
@@ -1282,6 +1300,103 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
     }
   }
 
+  // ---------------- grammar check (grammar.js; runs in this panel) ----------------
+  const grammarOpts = () => {
+    const has = (x) => rank.has(N(x)) || mySet().has(N(x));
+    return {
+      has, known: (x) => known(x),
+      base: (x) => (window.BoloRules && window.BoloRules.formBase(N(x), has)) || (has(x) ? N(x) : null),
+      isModern: (x) => rank.get(N(x)) < MODERN_COUNT, abbr: ABBR,
+    };
+  };
+  const TIDY = new Set(['space', 'danda']);
+  let grammarText = '', grammarIssues = [], grammarIgnored = new Set();
+  const gKey = (i) => `${i.rule}|${i.text}|${grammarText.slice(Math.max(0, i.start - 12), i.end + 12)}`;
+  // A phrase with its neighbouring words, so the right place changes in the document.
+  function gContext(text, it, fix) {
+    let a = it.start, z = it.end;
+    while (a > 0 && /\S/.test(text[a - 1]) && !/[\r\n]/.test(text[a - 1])) a--;
+    if (a > 0 && text[a - 1] === ' ') { a--; while (a > 0 && /\S/.test(text[a - 1]) && !/[\r\n]/.test(text[a - 1])) a--; }
+    while (z < text.length && /\S/.test(text[z])) z++;
+    if (z < text.length && text[z] === ' ') { z++; while (z < text.length && /\S/.test(text[z])) z++; }
+    return { from: text.slice(a, z), to: text.slice(a, it.start) + fix + text.slice(it.end, z) };
+  }
+  async function applyGrammarFixes(list) {
+    let n = 0;
+    if (checkScope === 'draft') {
+      const ok = list.filter((i) => draft.value.slice(i.start, i.end) === i.text);
+      draft.value = window.BoloGrammar.applyFixes(draft.value, ok.map((i) => Object.assign({}, i, { fixes: [i.pick || i.fixes[0]] })));
+      onDraft();
+      return ok.length;
+    }
+    const pairs = list.map((i) => gContext(grammarText, i, i.pick || i.fixes[0])).filter((p) => p.from.trim() && p.from.length < 250);
+    await Word.run(async (ctx) => {
+      const where = checkScope === 'selection' ? ctx.document.getSelection() : ctx.document.body;
+      for (const p of pairs) {
+        const found = where.search(p.from, { matchCase: true });
+        found.load('items'); await ctx.sync();
+        if (found.items.length) { found.items[0].insertText(p.to, 'Replace'); n++; await ctx.sync(); }
+      }
+    });
+    return n;
+  }
+  async function runGrammar() {
+    $('grammarBtn').disabled = true;
+    try {
+      await loadVocab();
+      grammarText = await readCheckText();
+      grammarIssues = window.BoloGrammar.check(grammarText, grammarOpts());
+      renderGrammar();
+    } catch (err) {
+      toast('Couldn’t read the document: ' + ((err && err.message) || err));
+    } finally { $('grammarBtn').disabled = lang !== 'pa' || !PA_WORDS.length; }
+  }
+  function renderGrammar() {
+    $('grammarOut').hidden = false;
+    const where = { draft: 'your draft', selection: 'the selected text', document: 'your document' }[checkScope];
+    const issues = grammarIssues.filter((i) => !grammarIgnored.has(gKey(i)));
+    const tidy = issues.filter((i) => i.firm && TIDY.has(i.rule)), rest = issues.filter((i) => !(i.firm && TIDY.has(i.rule)));
+    $('grammarSum').textContent = !grammarText.trim() ? `Nothing to check in ${where} yet.`
+      : issues.length ? `${rest.length} suggestion${rest.length === 1 ? '' : 's'}` + (tidy.length ? ` and ${tidy.length} spacing fix${tidy.length === 1 ? '' : 'es'}` : '') + ` in ${where}. Checked here; nothing is sent anywhere.`
+      : `No grammar problems found in ${where} ✓`;
+    $('grammarActs').hidden = !issues.some((i) => i.firm);
+    const list = $('grammarList'); list.innerHTML = '';
+    const after = async (k, label) => { toast(k ? label : 'Couldn’t find it to change. Fix it by hand.'); await runGrammar(); };
+    if (tidy.length) {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="ctx"></span><span class="msg"></span>';
+      li.querySelector('.ctx').textContent = `Spacing and । in ${tidy.length} place${tidy.length === 1 ? '' : 's'}`;
+      li.querySelector('.msg').textContent = 'No space before । ? , and one after; । instead of "." or "|"; one space between words.';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip small'; b.textContent = 'Tidy';
+      b.addEventListener('click', async () => { const k = await applyGrammarFixes(tidy); after(k, `Tidied ${k} place${k === 1 ? '' : 's'}`); });
+      li.append(b); list.append(li);
+    }
+    for (const it of rest.slice(0, 40)) {
+      const li = document.createElement('li');
+      const ctx = document.createElement('span'); ctx.className = 'ctx'; ctx.lang = 'pa';
+      const t = grammarText, a = Math.max(0, t.lastIndexOf(' ', Math.max(0, it.start - 18))), z = t.indexOf(' ', Math.min(t.length, it.end + 18));
+      const m = document.createElement('mark'); m.textContent = it.text || '+'; if (!it.text) m.className = 'ins';
+      ctx.append((a > 0 ? '…' : '') + t.slice(a, it.start).trimStart(), m, t.slice(it.end, z < 0 ? undefined : z) + (z < 0 ? '' : '…'));
+      li.append(ctx);
+      if (it.firm) { const sure = document.createElement('span'); sure.className = 'sure'; sure.textContent = 'sure'; li.append(sure); }
+      for (const f of it.fixes) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.lang = 'pa'; b.textContent = f.trim() || f;
+        b.addEventListener('click', async () => { try { const k = await applyGrammarFixes([Object.assign({}, it, { pick: f })]); after(k, 'Fixed'); } catch (err) { toast('Couldn’t change it: ' + ((err && err.message) || err)); } });
+        li.append(b);
+      }
+      const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'chip small skip'; skip.textContent = 'Ignore';
+      skip.addEventListener('click', () => { grammarIgnored.add(gKey(it)); renderGrammar(); });
+      const msg = document.createElement('span'); msg.className = 'msg'; msg.textContent = it.msg;
+      li.append(skip, msg);
+      list.append(li);
+    }
+  }
+  $('grammarBtn').addEventListener('click', () => { grammarIgnored = new Set(); runGrammar(); });
+  $('grammarSure').addEventListener('click', async () => {
+    const k = await applyGrammarFixes(grammarIssues.filter((i) => i.firm && !grammarIgnored.has(gKey(i))));
+    toast(`Fixed ${k} sure slip${k === 1 ? '' : 's'}`); await runGrammar();
+  });
+
   function fillMyWords() { $('myWordsText').value = myWords().join('\n'); $('myWordsText').lang = L().html; $('myWordsText').dir = L().dir; }
   $('checkBtn').addEventListener('click', runCheck);
   $('saveWords').addEventListener('click', () => {
@@ -1306,6 +1421,8 @@ kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line
   });
   $('autofix').checked = store.get('autofix', false);
   $('tonefix').checked = store.get('tonefix', true);
+  $('grammarfix').checked = store.get('grammarfix', true);
+  $('grammarfix').addEventListener('change', () => store.set('grammarfix', $('grammarfix').checked));
   $('tonefix').addEventListener('change', () => store.set('tonefix', $('tonefix').checked));
   $('autofix').addEventListener('change', () => store.set('autofix', $('autofix').checked));
 
