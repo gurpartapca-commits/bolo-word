@@ -1,0 +1,25 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Bolo Punjabi",
+    "identifier": "https://gurpartapca-commits.github.io/bolo-word/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:gurpartapca-commits.github.io:skill:bolo-punjabi",
+      "displayName": "Bolo Punjabi – Punjabi voice typing and Gurmukhi spelling",
+      "type": "application/agent-skills+md",
+      "url": "https://gurpartapca-commits.github.io/bolo-word/agent-skill.md",
+      "description": "Free Punjabi voice typing and Gurmukhi dictation in the browser and Microsoft Word, with Punjabi spell checking based on Bhai Kahan Singh Nabha's Mahan Kosh. The page registers WebMCP tools to check and correct Gurmukhi spelling and to read or write its text. Private: everything stays in the user's browser.",
+      "capabilities": ["check_punjabi_spelling", "fix_punjabi_spelling", "get_bolo_text", "set_bolo_text", "set_bolo_language"],
+      "tags": ["punjabi", "gurmukhi", "voice-typing", "dictation", "speech-to-text", "spell-check", "mahan-kosh", "microsoft-word"],
+      "representativeQueries": [
+        "type Punjabi by voice in Gurmukhi",
+        "check the spelling of this Punjabi Gurmukhi text",
+        "fix speech recognition mistakes in Punjabi text",
+        "dictate Punjabi into Microsoft Word",
+        "free Punjabi speech to text tool"
+      ]
+    }
+  ]
+}
