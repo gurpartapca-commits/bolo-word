@@ -9,6 +9,10 @@
 - **Use it now (web app):** https://gurpartapca-commits.github.io/bolo-word/ (Microsoft Edge or Google Chrome)
 - **Word add-in:** add [`manifest.xml`](manifest.xml) to Word on the web, Windows or Mac ([steps below](#add-it-to-word))
 
+## 100% private
+
+**Bolo has no server, no account and no tracking.** Your text, History and My words are saved only in your own browser. We never receive, store or see anything you say or type, and no one else can. To turn speech into text, your browser uses its own speech service (Microsoft's in Edge, Google's in Chrome), the same one its built-in voice typing uses; Bolo never gets the audio or the text.
+
 ## Features
 
 **Punjabi voice typing**
@@ -40,13 +44,15 @@
 - Types Gurmukhi straight into your document in Word on the web and Word for Windows (via a linked Edge tab), with live or draft mode.
 - Spell-checks the whole document or a selection against the same word lists.
 
-*Keywords: Punjabi voice typing, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, voice to Gurmukhi, Punjabi typing online, Punjabi Word add-in, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, ਪੰਜਾਬੀ ਟਾਈਪਿੰਗ, Mahan Kosh spell check, Hindi voice typing, Urdu voice typing.*
+**For AI agents:** the web page registers [WebMCP](https://developer.chrome.com/docs/ai/webmcp) tools (`check_punjabi_spelling`, `fix_punjabi_spelling`, `get_bolo_text`, `set_bolo_text`, `set_bolo_language`), and publishes [`llms.txt`](llms.txt), an [agent skill](agent-skill.md) and an [ARD manifest](ard.json).
+
+*Keywords: Punjabi voice typing, private Punjabi dictation, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, voice to Gurmukhi, Punjabi typing online, Punjabi Word add-in, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, ਪੰਜਾਬੀ ਟਾਈਪਿੰਗ, Mahan Kosh spell check, Hindi voice typing, Urdu voice typing.*
 
 ## How updates go live
 
 Every change is tested automatically before anyone sees it:
 
-1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 58 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
+1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 61 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
 2. If a check fails, the pull request shows a red ✕ and the live site stays as it is.
 3. When the checks pass and the pull request is merged, GitHub publishes the site. Every page is stamped with its version and the commit (for example `2.8+abc1234`), so browsers and Word fetch the new files instead of old copies, and the web page shows a "new version ready" notice.
 4. The first time a version goes out, it's recorded under **Releases**, so any earlier version can be brought back.
@@ -55,7 +61,7 @@ One-time setting: **Settings → Pages → Build and deployment → Source: GitH
 
 ## Changing the version
 
-The version lives in `package.json` (`3.0.0` is shown as **3.0**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
+The version lives in `package.json` (`3.1.0` is shown as **3.1**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
 
 ## Files
 
@@ -74,6 +80,7 @@ The version lives in `package.json` (`3.0.0` is shown as **3.0**). When it chang
 | `sw.js` | Lets the web page and the dictionary open without internet (always fetches the newest version when online) |
 | `manifest.xml`, `commands.html`, `assets/` | What Word needs to load the add-in |
 | `google63005edf68a463dc.html` | Proves to Google Search Console that this site is ours. Don't delete it. |
+| `ard.json`, `agent-skill.md` | Let AI agents and agent registries find Bolo and its WebMCP tools |
 | `sitemap.xml`, `llms.txt`, `site.webmanifest`, `assets/og-image.png` | For search engines, AI assistants, installing the web page as an app, and link previews |
 | `tests/`, `playwright.config.js`, `scripts/` | Automatic checks and the publishing build (not published) |
 

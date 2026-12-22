@@ -37,3 +37,57 @@ test('Google Search Console verification file is published unchanged', async ({ 
   expect(res.ok()).toBe(true);
   expect(await res.text()).toBe('google-site-verification: google63005edf68a463dc.html');
 });
+
+test('privacy note is shown prominently and described for search engines', async ({ page }) => {
+  await offline(page);
+  await page.goto('index.html');
+  await expect(page.locator('#privacy')).toBeVisible();
+  await expect(page.locator('#privacy')).toContainText('100% private');
+  const box = await page.locator('#privacy').boundingBox();
+  expect(box.y).toBeLessThan(200);                                   // near the top, not buried
+  const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  expect(ld[1].mainEntity.some((q) => /private/i.test(q.name))).toBe(true);
+});
+
+test('AI agents: WebMCP tools are registered and work; ARD manifest and skill are published', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__tools = {};
+    document.modelContext = { registerTool(t) { window.__tools[t.name] = t; return Promise.resolve(); } };
+  });
+  await offline(page);
+  await page.goto('index.html');
+  await expect(page.locator('#vocabStat')).toContainText('76,237');
+  const names = await page.evaluate(() => Object.keys(window.__tools).sort());
+  expect(names).toEqual(['check_punjabi_spelling', 'fix_punjabi_spelling', 'get_bolo_text', 'set_bolo_language', 'set_bolo_text']);
+  const check = await page.evaluate(async () => JSON.parse(await window.__tools.check_punjabi_spelling.execute({ text: 'ਹੰਜੂਆਂ ਪੰਜਾਬ ਮੈੰ' })));
+  expect(check.unknownWords.map((u) => u.word)).toEqual(['ਹੰਜੂਆਂ', 'ਮੈੰ']);
+  expect(check.unknownWords[0].suggestions[0]).toBe('ਹੰਝੂਆਂ');
+  const fix = await page.evaluate(async () => JSON.parse(await window.__tools.fix_punjabi_spelling.execute({ text: 'ਹੰਜੂਆਂ ਦਾ ਦਰਮ' })));
+  expect(fix.text).toBe('ਹੰਝੂਆਂ ਦਾ ਧਰਮ');
+  await page.evaluate(async () => window.__tools.set_bolo_text.execute({ text: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ' }));
+  await expect(page.locator('#transcript')).toHaveValue('ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ');
+  expect(JSON.parse(await page.evaluate(() => window.__tools.get_bolo_text.execute({}))).text).toBe('ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ');
+  await page.evaluate(() => window.__tools.set_bolo_language.execute({ language: 'hi' }));
+  await expect(page.locator('#lang')).toHaveValue('hi');
+  // the spelling tools still use Punjabi rules while the page shows Hindi
+  const again = await page.evaluate(async () => JSON.parse(await window.__tools.check_punjabi_spelling.execute({ text: 'ਪੰਜਾਬ' })));
+  expect(again.unknownWords).toEqual([]);
+
+  expect(await page.locator('link[rel="ard"]').getAttribute('href')).toBe('ard.json');
+  const ard = await (await page.request.get('ard.json')).json();
+  expect(ard.entries[0].identifier).toMatch(/^urn:air:gurpartapca-commits\.github\.io:/);
+  expect(ard.entries[0].representativeQueries.length).toBeGreaterThanOrEqual(2);
+  expect((await page.request.get('agent-skill.md')).ok()).toBe(true);
+});
+
+test('the page does not jump while it loads on a phone (layout shift)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 823 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+  await offline(page);
+  await page.goto('index.html');
+  await expect(page.locator('#vocabStat')).toContainText('76,237');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.__cls)).toBeLessThan(0.05);
+  await ctx.close();
+});

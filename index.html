@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="3.0">
+<html lang="en" data-bolo-version="3.1">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -16,6 +16,7 @@
 <link rel="manifest" href="site.webmanifest" />
 <link rel="sitemap" type="application/xml" href="sitemap.xml" />
 <link rel="alternate" type="text/plain" title="Bolo Punjabi summary for AI assistants" href="llms.txt" />
+<link rel="ard" type="application/ai-catalog+json" href="ard.json" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Bolo Punjabi" />
 <meta property="og:title" content="Bolo Punjabi – Free Punjabi Voice Typing &amp; Gurmukhi Dictation" />
@@ -82,7 +83,7 @@
    "15 Gurmukhi fonts including Sant Lipi, Mukta Mahee, Noto Sans Gurmukhi, Baloo Paaji 2, Braah One and Langar",
    "History of your dictations, backup and restore",
    "Works offline once opened (except the speech itself)",
-   "Free, no signup, nothing stored on a server"
+   "100% private: no server, no account, no tracking; text, History and words are saved only in your browser"
   ],
   "keywords": "Punjabi voice typing, Gurmukhi dictation, Punjabi dictation, Gurmukhi typing, Punjabi speech to text, Punjabi typing by voice, ਪੰਜਾਬੀ ਵੌਇਸ ਟਾਈਪਿੰਗ, ਬੋਲ ਕੇ ਲਿਖੋ, Mahan Kosh, Bhai Kahan Singh Nabha, Word add-in, Punjabi spell check",
   "author": {
@@ -116,6 +117,14 @@
    },
    {
     "@type": "Question",
+    "name": "Is my text private? Does Bolo Punjabi store what I say?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Yes, it is private. Bolo Punjabi has no server and no account. Your text, History and words are saved only in your own browser; Bolo never receives, stores or sees them, and no one else can. Speech is turned into text by your browser's own speech service (Microsoft in Edge, Google in Chrome)."
+    }
+   },
+   {
+    "@type": "Question",
     "name": "Is Bolo Punjabi free?",
     "acceptedAnswer": {
      "@type": "Answer",
@@ -145,7 +154,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- Only the fonts every visit needs; other writing fonts load when you choose them (see ensureFont). -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Gurmukhi&family=Mukta+Mahee:wght@400;500;700&family=Noto+Sans+Gurmukhi:wght@400;600&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Gurmukhi&family=Mukta+Mahee:wght@400;500;700&family=Noto+Sans+Gurmukhi:wght@400;600&display=optional" />
 <style>
 /* A writing desk: the sheet of paper is the centrepiece, the controls sit in a column beside it.
    Colours come from phulkari embroidery: indigo cloth, magenta and marigold thread. */
@@ -317,7 +326,7 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 .langpills button {
   border: 0; background: transparent; border-radius: 9px; padding: 6px 2px 4px; font-size: 14px; color: var(--muted); line-height: 1.3;
 }
-.langpills button .s { display: block; font-size: 11px; opacity: .8; }
+.langpills button .s { display: block; font-size: 11px; }
 .langpills button[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 700; box-shadow: var(--shadow-sm); }
 
 /* settings card */
@@ -483,12 +492,17 @@ dialog .help > div { padding: 14px 16px 12px; }
 .about li { margin: 3px 0; }
 .about b { color: var(--ink); }
 .about a { color: inherit; }
+.privacy { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: #e7f4ee; color: #14513a; font-size: 14.5px; line-height: 1.5; border: 1px solid #bfe1d1; }
+.privacy svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+.privacy a { color: inherit; }
+@media (prefers-color-scheme: dark) { .privacy { background: #12352a; color: #bfe9d5; border-color: #1f5541; } }
+#vocabStat { display: block; min-height: 4.8em; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.0</span></div>
+    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.1</span></div>
     <div class="top-actions">
       <button class="chip-btn" id="historyBtn" type="button" title="Your earlier texts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span>
@@ -502,6 +516,8 @@ dialog .help > div { padding: 14px 16px 12px; }
   </header>
 
   <h1 class="sr">Bolo Punjabi: speak Punjabi, get Gurmukhi text</h1>
+
+  <p class="privacy" id="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b>100% private.</b> Bolo has no server and no account: your text, History and words are saved only in this browser. We never receive, store or see anything you say or type, and no one else can either. <a href="#privacyMore">How speech works</a></span></p>
 
   <div class="updatenote" id="updateNote" hidden><span>A new version of Bolo is ready.</span><button class="btn primary" type="button" id="updateBtn">Reload now</button></div>
   <div class="banner" id="banner" role="alert"></div>
@@ -531,7 +547,7 @@ dialog .help > div { padding: 14px 16px 12px; }
       </div>
       <div class="marksbar">
         <span class="lbl">Add</span>
-        <div class="marks" id="marks" role="group" aria-label="Punctuation"></div>
+        <div class="marks" id="marks" role="group" aria-label="Punctuation"><button type="button" class="btn" title="Add ।" aria-label="Add ।">।</button><button type="button" class="btn" title="Add ," aria-label="Add ,">,</button><button type="button" class="btn" title="Add ?" aria-label="Add ?">?</button><button type="button" class="btn" title="Add !" aria-label="Add !">!</button><button type="button" class="btn" title="New line" aria-label="New line">↵</button></div>
         <span class="grow"></span>
         <button class="btn" id="undoBtn" type="button" disabled title="Remove only the last thing it heard">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo last phrase
@@ -542,7 +558,6 @@ dialog .help > div { padding: 14px 16px 12px; }
         <textarea id="transcript" spellcheck="false" aria-label="Transcript" placeholder="ਇੱਥੇ ਤੁਹਾਡੀ ਗੱਲ ਲਿਖੀ ਜਾਵੇਗੀ…"></textarea>
       </div>
     </section>
-
     <aside class="side">
       <!-- mic -->
       <section class="card miccard" aria-label="Microphone">
@@ -639,6 +654,7 @@ dialog .help > div { padding: 14px 16px 12px; }
         </div>
       </section>
     </aside>
+
   </main>
 
   <dialog class="dlg" id="helpDlg" aria-labelledby="helpTitle">
@@ -700,19 +716,21 @@ dialog .help > div { padding: 14px 16px 12px; }
       <li><b>Fixes what speech services get wrong:</b> puts back dropped tone letters (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ), suggests the right tippi or bindi, and offers Gurmukhi spellings for English words (phone → ਫ਼ੋਨ).</li>
       <li><b>Write the way you speak:</b> say ਡੰਡੀ, ਕੌਮਾ or ਨਵੀਂ ਲਾਈਨ for punctuation; Gurmukhi numerals (੧੨੩) if you like; add your own names and words.</li>
       <li><b>15 Gurmukhi fonts</b>, from Gurbani-style Sant Lipi and Noto Serif Gurmukhi to fun ones like Baloo Paaji 2, Braah One and Langar.</li>
+      <li><b>Private by design:</b> no server, no account, no tracking. Everything is saved only in your browser.</li>
       <li><b>Keeps your work:</b> History, backup and restore, and it opens without internet once visited.</li>
     </ul>
+    <p id="privacyMore"><b>Your privacy:</b> Bolo is a page that runs entirely in your browser. There is no Bolo server, no account and no tracking, so your text, History and My words never leave this computer except when you copy, download or share them yourself. To turn speech into text, your browser uses its own speech service (Microsoft's in Edge, Google's in Chrome), the same one its built-in voice typing uses; Bolo never receives the audio or the text.</p>
     <p class="about-links">Use it in Edge or Chrome · <a href="https://github.com/gurpartapca-commits/bolo-word" rel="noopener">Source, Word add-in and setup on GitHub</a></p>
   </section>
   <footer>
-    <div>Bolo Punjabi v3.0 · Your texts are saved only in this browser.</div>
+    <div>Bolo Punjabi v3.1 · Your texts are saved only in this browser.</div>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
-<script src="gurmukhi-rules.js?v=3.0"></script>
+<script src="gurmukhi-rules.js?v=3.1"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
@@ -1761,6 +1779,87 @@ dialog .help > div { padding: 14px 16px 12px; }
   // Load the word lists once the page itself has finished loading, so nothing waits for them.
   if (document.readyState === 'complete') loadVocab(); else window.addEventListener('load', loadVocab, { once: true });
   // Offline copy of this page and the dictionary (always network-first, so it never holds back an update).
+  // ---- WebMCP: tools AI agents in the browser can use (Chrome's document.modelContext) ----
+  // Read-only Punjabi spelling tools that work on text you pass in, plus reading and writing the page's own sheet.
+  (function registerAgentTools() {
+    const mc = document.modelContext || navigator.modelContext;
+    if (!mc || typeof mc.registerTool !== 'function') return;
+    const vocabReady = async () => { for (let i = 0; i < 100 && vocabState === 'loading'; i++) await new Promise((r) => setTimeout(r, 100)); };
+    // Run with Punjabi rules no matter which language the page is showing (synchronous, so the page never sees it).
+    const asPunjabi = (fn) => { const was = lang; lang = 'pa'; try { return fn(); } finally { lang = was; } };
+    const words = (text) => String(text || '').normalize('NFC').match(WORD_RE) || [];
+    const tools = [
+      {
+        name: 'check_punjabi_spelling',
+        description: "Check Punjabi (Gurmukhi) text against Bhai Kahan Singh Nabha's Mahan Kosh and about 39,000 more Punjabi words (modern, spoken, Gurbani, literature). Returns the words that are not known, each with suggested corrections. Does not change anything.",
+        inputSchema: { type: 'object', properties: { text: { type: 'string', description: 'Punjabi text in Gurmukhi script to check.' } }, required: ['text'] },
+        annotations: { readOnlyHint: true },
+        async execute({ text }) {
+          await vocabReady();
+          return JSON.stringify(asPunjabi(() => {
+            const mine = mySet(), seen = new Map();
+            for (const w of words(text)) {
+              if (!isGur(w) && !(window.BoloRules && window.BoloRules.isLatin(w))) continue;
+              if (!known(w, mine)) seen.set(w, (seen.get(w) || 0) + 1);
+            }
+            return { unknownWords: [...seen].map(([word, count]) => ({ word, count, suggestions: suggest(word, 2, 3).map((x) => x.w) })), wordsChecked: words(text).length };
+          }));
+        }
+      },
+      {
+        name: 'fix_punjabi_spelling',
+        description: 'Correct common speech-recognition slips in Punjabi (Gurmukhi) text: puts back dropped tone letters (ਹੰਜੂਆਂ → ਹੰਝੂਆਂ), fixes tippi/bindi and one-letter slips only when exactly one known word fits, and makes ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼ consistent. Returns the corrected text and a list of changes. Does not change the page.',
+        inputSchema: { type: 'object', properties: { text: { type: 'string', description: 'Punjabi text in Gurmukhi script.' } }, required: ['text'] },
+        annotations: { readOnlyHint: true },
+        async execute({ text }) {
+          await vocabReady();
+          return JSON.stringify(asPunjabi(() => {
+            const mine = mySet(), changes = [];
+            const out = N(String(text || '')).replace(WORD_RE, (w) => {
+              if (!isGur(w) || known(w, mine)) return w;
+              let to = toneFix(w, mine);
+              if (!to && [...w].length >= 3) { const sg = suggest(w, 1, 2); if (sg.length && sg[0].d <= 1 && (sg.length === 1 || sg[1].d > sg[0].d)) to = sg[0].w; }
+              if (to && to !== w) { changes.push({ from: w, to }); return to; }
+              return w;
+            });
+            return { text: out, changes };
+          }));
+        }
+      },
+      {
+        name: 'get_bolo_text',
+        description: "Read the text currently in Bolo Punjabi's writing sheet, and the dictation language.",
+        inputSchema: { type: 'object', properties: {} },
+        annotations: { readOnlyHint: true, untrustedContentHint: true },
+        async execute() { return JSON.stringify({ text: ta.value, language: lang }); }
+      },
+      {
+        name: 'set_bolo_text',
+        description: "Put text into Bolo Punjabi's writing sheet, replacing what is there or adding to the end. The person can then edit, copy, print or download it as a Word file.",
+        inputSchema: { type: 'object', properties: { text: { type: 'string', description: 'Text to put in the sheet.' }, mode: { type: 'string', enum: ['replace', 'append'], description: 'replace (default) or append.' } }, required: ['text'] },
+        annotations: { readOnlyHint: false },
+        async execute({ text, mode }) {
+          const t = String(text || '');
+          ta.value = mode === 'append' && ta.value ? ta.value.replace(/\s*$/, ' ') + t : t;
+          ta.dispatchEvent(new Event('input'));
+          return 'Done. The sheet now has ' + ta.value.length + ' characters.';
+        }
+      },
+      {
+        name: 'set_bolo_language',
+        description: 'Choose the dictation language: pa (Punjabi, Gurmukhi), hi (Hindi), ur (Urdu) or en-IN (English; the accent can be changed on the page).',
+        inputSchema: { type: 'object', properties: { language: { type: 'string', enum: Object.keys(LANGS) } }, required: ['language'] },
+        annotations: { readOnlyHint: false },
+        async execute({ language }) {
+          if (!LANGS[language]) return 'Unknown language. Use one of: ' + Object.keys(LANGS).join(', ');
+          langSel.value = language; langSel.dispatchEvent(new Event('change'));
+          return 'Language set to ' + language + '.';
+        }
+      }
+    ];
+    for (const t of tools) { try { const r = mc.registerTool(t); if (r && r.catch) r.catch(() => {}); } catch (e) { /* an older or different WebMCP version */ } }
+  })();
+
   if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}), { once: true });
   }
