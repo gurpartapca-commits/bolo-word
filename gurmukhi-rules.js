@@ -43,6 +43,88 @@
     return out;
   }
 
+  // 2c. Tone written with ਹ (Gill & Gleason, A Reference Grammar of Punjabi, 4.7–4.9 and 4.11).
+  // Speech services spell what they hear, so the silent ਹ that carries the tone goes missing:
+  //   ੍ਹ under ਨ ਣ ਮ ਲ ੜ ਰ ਵ (ਪੜ → ਪੜ੍ਹ, ਕੱਲ → ਕੱਲ੍ਹ);
+  //   ਿ/ੁ before ਹ heard as ੇ/ੋ (ਕੇੜਾ → ਕਿਹੜਾ), ਹਿ/ਹੁ heard as ੈ/ੌ (ਕੈਣਾ → ਕਹਿਣਾ, ਵੌਟੀ → ਵਹੁਟੀ);
+  //   ਾਉ heard as ੌ (ਔਣਾ → ਆਉਣਾ); a final ਹ after a long vowel (ਰਾ → ਰਾਹ, ਮੀਂ → ਮੀਂਹ);
+  //   and the ੱ (addak) before a tone letter after a short vowel (ਮਝ → ਮੱਝ, ਦੁਧ → ਦੁੱਧ).
+  const SONORANT = new Set(['ਨ', 'ਣ', 'ਮ', 'ਲ', 'ੜ', 'ਰ', 'ਵ']);
+  const TONE_LETTERS = new Set(['ਘ', 'ਝ', 'ਢ', 'ਧ', 'ਭ']);
+  const LONG = new Set(['ਾ', 'ੀ', 'ੂ', 'ੇ', 'ੋ']);
+  const isCons = (c) => (c >= 'ਕ' && c <= 'ਹ') || c === 'ੜ' || (c >= '\u0A59' && c <= '\u0A5E') || c === '਼';
+  function hVariants(w) {
+    const ch = [...norm(w)], out = [];
+    const at = (i, ins, del = 0) => out.push(ch.slice(0, i).concat(ins, ch.slice(i + del)).join(''));
+    ch.forEach((c, i) => {
+      const next = ch[i + 1], prev = ch[i - 1];
+      if (SONORANT.has(c) && next !== '੍' && next !== '਼') at(i + 1, ['੍', 'ਹ']);
+      if (isCons(prev)) {
+        if (c === 'ੇ') at(i, ['ਿ', 'ਹ'], 1);
+        if (c === 'ੋ') at(i, ['ੁ', 'ਹ'], 1);
+        // after ਿ/ੁ a nasal is written with tippi (ਰੈਂਦਾ → ਰਹਿੰਦਾ)
+        const tip = next === 'ਂ' ? 2 : 1, tail = next === 'ਂ' ? ['ੰ'] : [];
+        if (c === 'ੈ') at(i, ['ਹ', 'ਿ', ...tail], tip);
+        if (c === 'ੌ') { at(i, ['ਹ', 'ੁ', ...tail], tip); at(i, ['ਾ', 'ਉ'], 1); }
+      }
+      if (c === 'ਔ') at(i, ['ਆ', 'ਉ'], 1);
+      if (TONE_LETTERS.has(c) && i > 0 && prev !== 'ੱ' && (isCons(prev) || prev === 'ਿ' || prev === 'ੁ')) at(i, ['ੱ']);
+    });
+    const last = ch[ch.length - 1];
+    if (LONG.has(last) || (last === 'ਂ' && LONG.has(ch[ch.length - 2]))) out.push(ch.join('') + 'ਹ');
+    return out.map(norm);
+  }
+  // Every "a tone mark went missing" spelling of a word, including a plain letter swapped for
+  // a tone letter that also lost its ੱ (ਮਜ → ਮੱਝ). The caller keeps only known words.
+  function restoreVariants(w) {
+    const t = toneVariants(w), more = [];
+    for (const v of t) for (const x of hVariants(v)) if (x.split('ੱ').length > norm(w).split('ੱ').length) more.push(x);
+    const n = norm(w);
+    return [...new Set(t.concat(hVariants(w), more))].filter((v) => v !== n);
+  }
+
+  // 2d. Regular word forms (Gill & Gleason, A Reference Grammar of Punjabi, 5.4, 5.8, 5.16).
+  // A form counts as correct when its base word is known and the ending is a regular one:
+  //   verbs: ਚੂਪਣਾ → ਚੂਪਦਾ/ਦੀ/ਦੇ/ਦੀਆਂ, ਚੂਪਿਆ/ਪੀ/ਪੇ/ਪੀਆਂ, ਚੂਪਾਂਗਾ…, ਚੂਪੋ, ਚੂਪੀਏ, ਚੂਪੀਦਾ…;
+  //   nouns and adjectives in ਾ: ਮੁੰਡਾ → ਮੁੰਡੇ, ਮੁੰਡਿਆਂ, ਮੁੰਡਿਆ, ਮੁੰਡਿਓ (and ਚੰਗਾ → ਚੰਗੀ, ਚੰਗੀਆਂ);
+  //   feminines in ੀ: ਕੁੜੀ → ਕੁੜੀਆਂ, ਕੁੜੀਏ, ਕੁੜੀਓ; other nouns: ਰਾਤ → ਰਾਤਾਂ, ਪਿੰਡ → ਪਿੰਡਾਂ.
+  // Returns the base word, or null. `has` says whether a word is in the dictionary.
+  const VERB_ENDS = ['ਦਾ', 'ਦੀ', 'ਦੇ', 'ਦੀਆਂ', 'ਦਿਆਂ', 'ਨਾ', 'ਨੀ', 'ਨੇ', 'ਨੀਆਂ', 'ਿਆ', 'ੀ', 'ੇ', 'ੀਆਂ', 'ਿਆਂ',
+    'ੂੰਗਾ', 'ੂੰਗੀ', 'ਾਂਗਾ', 'ਾਂਗੀ', 'ਾਂਗੇ', 'ਾਂਗੀਆਂ', 'ੇਂਗਾ', 'ੇਂਗੀ', 'ੋਗੇ', 'ੋਗੀਆਂ', 'ੇਗਾ', 'ੇਗੀ', 'ਣਗੇ', 'ਣਗੀਆਂ',
+    'ੂੰ', 'ੂ', 'ਾਂ', 'ੀਏ', 'ੇਂ', 'ੋ', 'ਣ', 'ੀਦਾ', 'ੀਦੀ', 'ੀਦੇ', 'ੀਦੀਆਂ', 'ਿਓ', 'ਣੋ', 'ਣੀ', 'ਣੇ'];
+  const VOWEL_VERB_ENDS = ['ਂਦਾ', 'ਂਦੀ', 'ਂਦੇ', 'ਂਦੀਆਂ', 'ਵਾਂ', 'ਵੇ', 'ਵੇਂ', 'ਵੀਏ', 'ਵੋ', 'ਵਾਂਗਾ', 'ਵਾਂਗੀ', 'ਵਾਂਗੇ', 'ਵੇਗਾ', 'ਵੇਗੀ', 'ਵੋਗੇ', 'ਣਗੇ', 'ਣਗੀਆਂ', 'ਣ', 'ਣੀ', 'ਣੇ'];
+  const A_ENDS = ['ੇ', 'ਿਆਂ', 'ਿਆ', 'ਿਓ', 'ੀ', 'ੀਆਂ'];        // after dropping the final ਾ
+  const I_ENDS = ['ਆਂ', 'ਏ', 'ਓ'];                          // after a final ੀ
+  const C_ENDS = ['ਾਂ', 'ੋਂ', 'ੀਂ'];                             // after a final consonant
+  // Small slips that speech services make: a lost ਂ ੰ ੱ, a short/long vowel mix-up, or a lost tone mark.
+  function nearSpellings(w) {
+    const ch = [...norm(w)], out = restoreVariants(w);
+    const SWAP = { 'ਿ': 'ੀ', 'ੀ': 'ਿ', 'ੁ': 'ੂ', 'ੂ': 'ੁ' };
+    for (let i = 1; i <= ch.length; i++) {
+      for (const m of ['ਂ', 'ੰ', 'ੱ']) out.push(ch.slice(0, i).concat(m, ch.slice(i)).join(''));
+      if (SWAP[ch[i]]) out.push(ch.slice(0, i).concat(SWAP[ch[i]], ch.slice(i + 1)).join(''));
+    }
+    return out.map(norm);
+  }
+  function inflectionBase(w, has) {
+    const n = norm(w), L = n.length;
+    if (L < 3) return null;
+    // If a tiny fix turns it into a word we know outright, it's more likely a slip than a rare form: don't accept it.
+    if (nearSpellings(n).some((v) => v !== n && has(v))) return null;
+    for (const e of VERB_ENDS) if (n.endsWith(e) && L - e.length >= 2) {
+      const stem = n.slice(0, -e.length);
+      if (isCons(stem[stem.length - 1]) && (has(stem + 'ਣਾ') || has(stem + 'ਨਾ'))) return has(stem + 'ਣਾ') ? stem + 'ਣਾ' : stem + 'ਨਾ';
+    }
+    for (const e of VOWEL_VERB_ENDS) if (n.endsWith(e) && L - e.length >= 2) {
+      const stem = n.slice(0, -e.length);
+      if (LONG.has(stem[stem.length - 1]) || stem.endsWith('ਉ')) for (const inf of [stem + 'ਣਾ', stem + 'ਉਣਾ', stem.replace(/ਉ$/, '') + 'ਉਣਾ']) if (has(inf)) return inf;
+    }
+    for (const e of A_ENDS) if (n.endsWith(e) && L - e.length >= 2 && has(n.slice(0, -e.length) + 'ਾ')) return n.slice(0, -e.length) + 'ਾ';
+    for (const e of I_ENDS) if (n.endsWith('ੀ' + e) && has(n.slice(0, -e.length))) return n.slice(0, -e.length);
+    for (const e of C_ENDS) if (n.endsWith(e) && L - e.length >= 2) { const b = n.slice(0, -e.length); if (b.length >= 3 && isCons(b[b.length - 1]) && has(b)) return b; }
+    return null;
+  }
+
   // 3. English words the speech service types in English letters.
   // First the usual Gurmukhi spelling, then (where natural) a Punjabi word.
   const EN = {
@@ -126,5 +208,5 @@
     return { words, rank, byLen };
   }
 
-  window.BoloRules = { norm, nasalFix, toneVariants, isLatin, english, buildVocab, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
+  window.BoloRules = { norm, nasalFix, toneVariants, hVariants, restoreVariants, inflectionBase, isLatin, english, buildVocab, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
 })();

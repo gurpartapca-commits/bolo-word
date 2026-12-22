@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="3.3">
+<html lang="en" data-bolo-version="3.4">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -502,7 +502,7 @@ dialog .help > div { padding: 14px 16px 12px; }
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.3</span></div>
+    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v3.4</span></div>
     <div class="top-actions">
       <button class="chip-btn" id="historyBtn" type="button" title="Your earlier texts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span>
@@ -723,14 +723,14 @@ dialog .help > div { padding: 14px 16px 12px; }
     <p class="about-links">Use it in Edge or Chrome · <a href="https://github.com/gurpartapca-commits/bolo-word" rel="noopener">Source, Word add-in and setup on GitHub</a></p>
   </section>
   <footer>
-    <div>Bolo Punjabi v3.3 · Your texts are saved only in this browser.</div>
+    <div>Bolo Punjabi v3.4 · Your texts are saved only in this browser.</div>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
-<script src="gurmukhi-rules.js?v=3.3"></script>
+<script src="gurmukhi-rules.js?v=3.4"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
@@ -1273,7 +1273,7 @@ dialog .help > div { padding: 14px 16px 12px; }
   // (mahan-kosh-words.js, ordered most-common first). Plus "my words", saved in this browser.
   // Modern everyday words (punjabi-common-words.js) come first so suggestions prefer modern spellings.
   // The word lists load after the page is ready, so you can start speaking at once.
-  let MK_WORDS = [], PA_WORDS = [], MODERN_NEW = 0, rank = new Map(), byLen = new Map(), ABBR = new Set(), vocabState = 'loading';
+  let MODERN_COUNT = 0, MK_WORDS = [], PA_WORDS = [], MODERN_NEW = 0, rank = new Map(), byLen = new Map(), ABBR = new Set(), vocabState = 'loading';
   function loadVocab() {
     const load = (file) => new Promise((ok) => {
       const sc = document.createElement('script');
@@ -1287,7 +1287,7 @@ dialog .help > div { padding: 14px 16px 12px; }
       ABBR = new Set(list(window.BOLO_MK_ABBREVIATIONS));
       // Modern words first, so suggestions prefer modern spellings.
       const v = await window.BoloRules.buildVocab([modern, mk, window.BoloRules.DIALECT || [], list(window.BOLO_VOCAB_PA_LITERARY), list(window.BOLO_VOCAB_PA_CLASSICAL)]);
-      MK_WORDS = mk; PA_WORDS = v.words; rank = v.rank; byLen = v.byLen;
+      MK_WORDS = mk; PA_WORDS = v.words; rank = v.rank; byLen = v.byLen; MODERN_COUNT = new Set(modern.map(N)).size;
       MODERN_NEW = PA_WORDS.length - MK_WORDS.length;
       delete window.BOLO_VOCAB_PA; delete window.BOLO_VOCAB_PA_MODERN; delete window.BOLO_VOCAB_PA_LITERARY; delete window.BOLO_VOCAB_PA_CLASSICAL; delete window.BOLO_MK_ABBREVIATIONS;
       vocabState = mkOk ? 'ready' : 'failed';
@@ -1307,9 +1307,15 @@ dialog .help > div { padding: 14px 16px 12px; }
     return clean;
   }
   const mySet = () => new Set(myWords(lang));
-  function known(w, mine = mySet()) {
+  function knownExact(w, mine = mySet()) {
     const n = N(w);
     return mine.has(w) || mine.has(n) || (lang === 'pa' && rank.has(n)) || /^[\d੦-੯]+$/.test(w);
+  }
+  function known(w, mine = mySet()) {
+    if (knownExact(w, mine)) return true;
+    // Regular forms of a known word count too (ਜਾਂਦੀਆਂ from ਜਾਣਾ, ਮੁੰਡਿਆਂ from ਮੁੰਡਾ), unless a tiny fix makes it a known word.
+    if (lang !== 'pa' || !window.BoloRules || !rank.size) return false;
+    return !!window.BoloRules.inflectionBase(N(w), (x) => rank.has(x) || mine.has(x));
   }
   function hasVocab() { return (lang === 'pa' && PA_WORDS.length > 0) || myWords(lang).length > 0; }
 
@@ -1397,8 +1403,16 @@ dialog .help > div { padding: 14px 16px 12px; }
   // A lost tone letter (ਹੰਜੂਆਂ for ਹੰਝੂਆਂ): fix it when exactly one tone spelling is a known word.
   function toneFix(w, mine) {
     if (lang !== 'pa' || !window.BoloRules || !isGur(w) || known(w, mine)) return null;
-    const c = [...new Set(window.BoloRules.toneVariants(w))].filter((v) => known(v, mine) && !ABBR.has(v));
-    return c.length === 1 ? c[0] : null;
+    const nf = window.BoloRules.nasalFix(w);
+    if (nf && knownExact(nf, mine)) return null;               // a tippi/bindi slip (ਮੈੰ → ਮੈਂ) is the likelier fix
+    const c = [...new Set(window.BoloRules.restoreVariants(w))].filter((v) => knownExact(v, mine) && !ABBR.has(v));
+    if (c.length === 1) return c[0];
+    // Several fit: take the one that is an everyday modern word, if only one is (ਕੈਣਾ → ਕਹਿਣਾ rather than ਘੈਣਾ).
+    const modern = c.filter((v) => rank.get(v) < MODERN_COUNT);
+    if (modern.length === 1) return modern[0];
+    // ਮਝ or ਮੱਝ: a tone letter after a short vowel takes ੱ (grammar 4.7), so prefer the spelling with it.
+    const addak = c.filter((v) => /ੱ[ਘਝਢਧਭ]/.test(v));
+    return addak.length === 1 && c.every((v) => v === addak[0] || v.replace('ੱ', '') === addak[0].replace('ੱ', '')) ? addak[0] : null;
   }
   function autoFix(text) {
     text = N(text);
