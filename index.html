@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bolo-version="2.8">
+<html lang="en" data-bolo-version="2.9">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -338,12 +338,14 @@ dialog .help > div { padding: 14px 16px 12px; }
   #printOut { display: block !important; white-space: pre-wrap; font-size: 14pt; line-height: 1.8; }
 }
 #printOut { display: none; }
+#fontGet { display: inline-block; margin-top: 5px; font-size: 12.5px; color: var(--muted); }
+#fontGet[hidden] { display: none; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v2.8</span></div>
+    <div class="brand"><span class="seal" lang="pa" aria-hidden="true">ਬੋ</span><span class="l">Bolo Punjabi <small lang="pa">ਬੋਲੋ ਪੰਜਾਬੀ</small></span><span class="ver" id="verTag" title="Version">v2.9</span></div>
     <div class="top-actions">
       <button class="chip-btn" id="historyBtn" type="button" title="Your earlier texts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span>
@@ -434,6 +436,7 @@ dialog .help > div { padding: 14px 16px 12px; }
           <div class="field">
             <label for="font">Font</label>
             <select id="font"></select>
+            <a id="fontGet" class="hint" target="_blank" rel="noopener" hidden>Get this font for Word ↗</a>
           </div>
           <div class="field">
             <label for="size">Text size · <span id="sizeVal">22</span>px</label>
@@ -547,14 +550,14 @@ dialog .help > div { padding: 14px 16px 12px; }
   </dialog>
 
   <footer>
-    <div>Bolo Punjabi v2.8 · Your texts are saved only in this browser.</div>
+    <div>Bolo Punjabi v2.9 · Your texts are saved only in this browser.</div>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
 <div id="printOut"></div>
 
-<script src="gurmukhi-rules.js?v=2.8"></script>
+<script src="gurmukhi-rules.js?v=2.9"></script>
 <script>
 (() => {
   const VERSION = document.documentElement.dataset.boloVersion || '';
@@ -562,7 +565,8 @@ dialog .help > div { padding: 14px 16px 12px; }
   const LANGS = {
     pa: {
       codes: ['pa-Guru-IN', 'pa-IN'], dir: 'ltr', script: 'gurmukhi', status: 'Listening in Punjabi…',
-      fonts: ['Noto Sans Gurmukhi', 'Noto Serif Gurmukhi', 'Mukta Mahee', 'Anek Gurmukhi', 'Baloo Paaji 2', 'Tiro Gurmukhi', 'Raavi', 'AnmolUni'],
+      fonts: ['Noto Sans Gurmukhi', 'Noto Serif Gurmukhi', 'Mukta Mahee', 'Anek Gurmukhi', 'Hind Jalandhar', 'Google Sans', 'Sant Lipi', 'Tiro Gurmukhi', 'Raavi', 'AnmolUni'],
+      funFonts: ['Baloo Paaji 2', 'Braah One', 'BhuTuka Expanded One', 'Langar', 'Dasa'],
       placeholder: 'ਇੱਥੇ ਤੁਹਾਡੀ ਗੱਲ ਲਿਖੀ ਜਾਵੇਗੀ…',
       example: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ। ਅੱਜ ਮੌਸਮ ਬਹੁਤ ਸੋਹਣਾ ਹੈ, ਚਲੋ ਬਾਹਰ ਸੈਰ ਕਰਨ ਚੱਲੀਏ।\nਕੀ ਤੁਸੀਂ ਸ਼ਾਮ ਨੂੰ ਵਿਹਲੇ ਹੋ?',
       cmds: [
@@ -631,13 +635,19 @@ dialog .help > div { padding: 14px 16px 12px; }
 
   function fillFonts() {
     const saved = store.get('font.' + lang, L().fonts[0]);
+    const all = L().fonts.concat(L().funFonts || []);
     fontSel.innerHTML = '';
-    for (const f of L().fonts) {
+    const add = (parent, f) => {
       const o = document.createElement('option');
       o.value = f; o.textContent = f; o.style.fontFamily = `"${f}"`;
-      fontSel.appendChild(o);
+      parent.appendChild(o);
+    };
+    for (const f of L().fonts) add(fontSel, f);
+    if (L().funFonts) {
+      const g = document.createElement('optgroup'); g.label = 'Fun and display';
+      L().funFonts.forEach((f) => add(g, f)); fontSel.appendChild(g);
     }
-    fontSel.value = L().fonts.includes(saved) ? saved : L().fonts[0];
+    fontSel.value = all.includes(saved) ? saved : L().fonts[0];
   }
 
   // Web fonts are fetched only when a language or font that needs them is chosen.
@@ -645,11 +655,31 @@ dialog .help > div { padding: 14px 16px 12px; }
     'Noto Sans Gurmukhi': ':wght@400;600', 'Noto Serif Gurmukhi': ':wght@400;600', 'Mukta Mahee': ':wght@400;500;700',
     'Anek Gurmukhi': ':wght@400;600', 'Baloo Paaji 2': ':wght@400;600', 'Tiro Gurmukhi': '', 'Hind': ':wght@400;600',
     'Noto Sans Devanagari': ':wght@400;600', 'Tiro Devanagari Hindi': '', 'Noto Nastaliq Urdu': ':wght@400;600',
-    'Noto Naskh Arabic': ':wght@400;600', 'Gulzar': ''
+    'Noto Naskh Arabic': ':wght@400;600', 'Gulzar': '',
+    'Hind Jalandhar': ':wght@400;600', 'Google Sans': ':wght@400;600', 'Braah One': '', 'BhuTuka Expanded One': '', 'Langar': ''
   };
+  // Free (SIL Open Font License) Gurmukhi fonts served from this site, with a .ttf to install for Word.
+  const LOCAL_FONTS = {
+    'Sant Lipi': { woff2: 'assets/fonts/SantLipi-VF.woff2', ttf: 'assets/fonts/SantLipi-VF.ttf', weight: '100 900' },
+    'Dasa': { woff2: 'assets/fonts/Dasa-Regular.woff2', ttf: 'assets/fonts/Dasa-Regular.ttf', weight: '400' }
+  };
+  // Where to get each font to install on the computer, so Word can use it too.
+  function fontDownload(name) {
+    if (LOCAL_FONTS[name]) return LOCAL_FONTS[name].ttf;
+    if (name in WEB_FONTS) return 'https://fonts.google.com/specimen/' + name.replace(/ /g, '+');
+    return '';
+  }
   const fontsLoaded = new Set(['Tiro Gurmukhi', 'Mukta Mahee', 'Noto Sans Gurmukhi']);
   function ensureFont(name) {
-    if (!(name in WEB_FONTS) || fontsLoaded.has(name)) return;
+    if (fontsLoaded.has(name)) return;
+    if (LOCAL_FONTS[name]) {
+      fontsLoaded.add(name);
+      const f = LOCAL_FONTS[name], st = document.createElement('style');
+      st.textContent = `@font-face{font-family:"${name}";src:url("${f.woff2}") format("woff2");font-weight:${f.weight};font-display:swap}`;
+      document.head.appendChild(st);
+      return;
+    }
+    if (!(name in WEB_FONTS)) return;
     fontsLoaded.add(name);
     const l = document.createElement('link'); l.rel = 'stylesheet';
     l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + WEB_FONTS[name] + '&display=swap';
@@ -658,6 +688,8 @@ dialog .help > div { padding: 14px 16px 12px; }
 
   function applyLook() {
     ensureFont(fontSel.value);
+    const dl = fontDownload(fontSel.value), fg = $('fontGet');
+    fg.hidden = !dl; if (dl) { fg.href = dl; if (LOCAL_FONTS[fontSel.value]) fg.setAttribute('download', ''); else fg.removeAttribute('download'); }
     if (L().script === 'urdu') { ensureFont('Noto Nastaliq Urdu'); ensureFont('Noto Naskh Arabic'); }
     if (L().script === 'devanagari') ensureFont('Noto Sans Devanagari');
     const fam = `"${fontSel.value}", ${L().script === 'urdu' ? '"Noto Nastaliq Urdu", "Noto Naskh Arabic"' : L().script === 'devanagari' ? '"Noto Sans Devanagari"' : '"Noto Sans Gurmukhi"'}, system-ui, sans-serif`;

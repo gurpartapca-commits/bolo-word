@@ -11,7 +11,7 @@ Spelling is checked against Bhai Kahan Singh Nabha's Mahan Kosh (76,237 words), 
 
 Every change is tested automatically before anyone sees it:
 
-1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 54 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
+1. A change is proposed as a **pull request**. GitHub runs the automatic checks: 55 tests that dictate Punjabi, use the Word panel inside a pretend Word document, link the Word app to the browser, download a Word file, and more.
 2. If a check fails, the pull request shows a red ✕ and the live site stays as it is.
 3. When the checks pass and the pull request is merged, GitHub publishes the site. Every page is stamped with its version and the commit (for example `2.8+abc1234`), so browsers and Word fetch the new files instead of old copies, and the web page shows a "new version ready" notice.
 4. The first time a version goes out, it's recorded under **Releases**, so any earlier version can be brought back.
@@ -20,7 +20,7 @@ One-time setting: **Settings → Pages → Build and deployment → Source: GitH
 
 ## Changing the version
 
-The version lives in `package.json` (`2.8.0` is shown as **2.8**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
+The version lives in `package.json` (`2.9.0` is shown as **2.9**). When it changes, change it in the pages too: `data-bolo-version` and `?v=` in `index.html`, `taskpane.html` and `listen.html`, and the visible version text. The build refuses to publish if any of them disagree.
 
 ## Files
 
@@ -34,6 +34,7 @@ The version lives in `package.json` (`2.8.0` is shown as **2.8**). When it chang
 | `punjabi-common-words.js` | Modern everyday Punjabi words (includes the aspell-pa list, GPL-2.0-or-later) |
 | `literary-words.js` | Accepted words from Punjabi literature, single words only: Shiv Kumar Batalvi's *Sampooran Kav Sangreh* (2,512) and Waris Shah's *Heer* (2,766 more) |
 | `classical-words.js` | Accepted words from Sri Guru Granth Sahib Ji, Vaaran Bhai Gurdas Ji and Ardaas (text from the [Shabad OS database](https://github.com/shabados/database), CC BY-SA 4.0), and public-domain poets: Qadir Yar, Muqbil, Najabat, Bulleh Shah, Shah Hussain, Sultan Bahu, Hashim Shah, Bhai Vir Singh, Dhani Ram Chatrik, Prof. Puran Singh, Charan Singh Shaheed and others |
+| `assets/fonts/` | Two free Gurmukhi fonts served from this site, with a .ttf to install for Word: Sant Lipi (Shabad OS) and Dasa (Typeoff), both SIL Open Font License; licences included. Other fonts load from Google Fonts. |
 | `gurmukhi-rules.js` | Spelling rules shared by the page and the panel: both ways of typing ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼ count as one, tippi/bindi suggestions, Gurmukhi spellings for English words, spoken and regional forms (ਥੋਡਾ, ਸੀਗਾ, ਬਾਹਲਾ…) |
 | `sw.js` | Lets the web page and the dictionary open without internet (always fetches the newest version when online) |
 | `manifest.xml`, `commands.html`, `assets/` | What Word needs to load the add-in |
