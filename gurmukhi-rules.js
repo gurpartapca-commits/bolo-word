@@ -97,5 +97,27 @@
 
   // The Gurmukhi spellings offered for English words are accepted words too, so choosing one never gets it flagged.
   const EN_WORDS = Object.values(EN).flat().join(' ').split(' ');
-  window.BoloRules = { norm, nasalFix, toneVariants, isLatin, english, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
+  // Build the dictionary from several word lists in small steps, giving the page a breath every ~25 ms,
+  // so loading 115,000 words never freezes typing or scrolling (no long tasks).
+  async function buildVocab(lists) {
+    const pause = () => (window.scheduler && scheduler.yield ? scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
+    let t = performance.now();
+    const tick = async (i) => { if ((i & 1023) === 0 && performance.now() - t > 25) { await pause(); t = performance.now(); } };
+    const seen = new Set(), words = [];
+    for (const list of lists) for (let i = 0; i < list.length; i++) {
+      const w = norm(list[i]);
+      if (w && !seen.has(w)) { seen.add(w); words.push(w); }
+      await tick(i);
+    }
+    const rank = new Map(), byLen = new Map();
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i], n = [...w].length;
+      rank.set(w, i);
+      let b = byLen.get(n); if (!b) byLen.set(n, (b = [])); b.push(w);
+      await tick(i);
+    }
+    return { words, rank, byLen };
+  }
+
+  window.BoloRules = { norm, nasalFix, toneVariants, isLatin, english, buildVocab, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
 })();
