@@ -125,6 +125,27 @@
     return null;
   }
 
+  // 2e. Repairing pasted Punjabi that comes out wrong.
+  // (a) Text copied from many PDFs puts ਿ before its letter, the way it is drawn (ਿਕਸਾਨ instead of ਕਿਸਾਨ).
+  const C = '[\u0A15-\u0A39\u0A59-\u0A5E]\u0A3C?';
+  const MISPLACED_SIHARI = new RegExp('(^|[^\u0A15-\u0A39\u0A59-\u0A5E\u0A3C\u0A4D])\u0A3F(' + C + '(?:\u0A4D' + C + ')*)', 'gu');
+  const hasMisplacedSihari = (t) => { MISPLACED_SIHARI.lastIndex = 0; return MISPLACED_SIHARI.test(t); };
+  const fixSihariOrder = (t) => norm(t.replace(MISPLACED_SIHARI, '$1$2\u0A3F'));
+  // (b) Text typed in an old Punjabi font (AnmolLipi, Joy, Asees…) pastes as English letters (pMjwbI = ਪੰਜਾਬੀ).
+  // Returns the font's encoding if the clipboard names an old font, 'guess' if the text merely looks like one, or null.
+  function legacyCandidate(plain, html) {
+    if (!plain || /[\u0A00-\u0A7F]/.test(plain)) return null;
+    const fonts = [...String(html || '').matchAll(/font-family:\s*([^;"]+)/gi)].map((m) => m[1].replace(/['"&;]|quot/g, '').split(',')[0].trim());
+    if (fonts.length && window.BoloLegacy) for (const f of fonts) { const e = window.BoloLegacy.encodingForFont(f); if (e) return e; }
+    if (fonts.some((f) => /anmol|gurbani|akhar|joy|asees|satluj|anandpur|sony|prabhki|webakhar|gurmukhi|punjabi/i.test(f))) return 'font';
+    const letters = (plain.match(/[A-Za-z]/g) || []).length;
+    if (letters < 4) return null;
+    // English text has common English words; old-font Punjabi almost never does.
+    const words = plain.toLowerCase().match(/[a-z']+/g) || [];
+    const english = words.filter((w) => /^(the|and|is|are|to|of|in|it|you|i|a|for|on|with|this|that|was|be|have|not|my|we|me|your)$/.test(w)).length;
+    return english / Math.max(1, words.length) < 0.08 ? 'guess' : null;
+  }
+
   // 3. English words the speech service types in English letters.
   // First the usual Gurmukhi spelling, then (where natural) a Punjabi word.
   const EN = {
@@ -208,5 +229,5 @@
     return { words, rank, byLen };
   }
 
-  window.BoloRules = { norm, nasalFix, toneVariants, hVariants, restoreVariants, inflectionBase, isLatin, english, buildVocab, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
+  window.BoloRules = { norm, nasalFix, toneVariants, hVariants, restoreVariants, inflectionBase, hasMisplacedSihari, fixSihariOrder, legacyCandidate, isLatin, english, buildVocab, DIALECT: [...new Set(DIALECT.concat(EN_WORDS).map(norm))] };
 })();
