@@ -89,3 +89,14 @@ test('Bolo is open source with a licence, and credits its sources', async () => 
     expect(notices, f).toContain(f);
   expect(notices).toContain('Punjabi University');
 });
+
+test('screenshots load and are described', async ({ page }) => {
+  await offline(page);
+  for (const f of ['punjabi-spell-check.html', 'punjabi-grammar-check.html', 'punjabi-voice-typing-in-word.html', 'about.html', 'pa/index.html']) {
+    await page.goto(f);
+    const img = page.locator('.shot img');
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el) => el.naturalWidth), f).toBeGreaterThan(300);
+    expect((await img.getAttribute('alt')).length, f).toBeGreaterThan(30);
+  }
+});
