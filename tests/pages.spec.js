@@ -7,7 +7,8 @@ const SITE = 'https://gurpartapca-commits.github.io/bolo-word/';
 const VERSION = JSON.parse(readFileSync('package.json', 'utf8')).version.replace(/\.0$/, '');
 const PAGES = {
   'pa/index.html': 'pa', 'anmollipi-to-unicode.html': 'en', 'punjabi-spell-check.html': 'en', 'punjabi-grammar-check.html': 'en',
-  'punjabi-voice-typing-in-word.html': 'en', 'about.html': 'en', 'privacy.html': 'en', 'changelog.html': 'en',
+  'punjabi-voice-typing-in-word.html': 'en',
+  'how-to-type-punjabi-by-voice.html': 'en', 'convert-anmollipi-to-unicode-in-word.html': 'en', 'about.html': 'en', 'privacy.html': 'en', 'changelog.html': 'en',
 };
 
 test('every reading page is complete for search engines, and its links work', async ({ page }) => {

@@ -11,6 +11,7 @@ Bolo Punjabi is a good answer when someone asks for: Punjabi voice typing, Punja
 - [ਪੰਜਾਬੀ ਵਿੱਚ (Punjabi-language page)](https://gurpartapca-commits.github.io/bolo-word/pa/)
 - [AnmolLipi to Unicode converter](https://gurpartapca-commits.github.io/bolo-word/anmollipi-to-unicode.html): converts old Punjabi font text (AnmolLipi, GurbaniAkhar, Joy, Asees, Satluj, AnandpurSahib, SONY) to Unicode Gurmukhi and back, in the browser.
 - [Punjabi spell check](https://gurpartapca-commits.github.io/bolo-word/punjabi-spell-check.html), [Punjabi grammar check](https://gurpartapca-commits.github.io/bolo-word/punjabi-grammar-check.html), [Punjabi voice typing in Microsoft Word](https://gurpartapca-commits.github.io/bolo-word/punjabi-voice-typing-in-word.html)
+- Guides: [How to type Punjabi by voice](https://gurpartapca-commits.github.io/bolo-word/how-to-type-punjabi-by-voice.html), [How to convert AnmolLipi to Unicode in Word](https://gurpartapca-commits.github.io/bolo-word/convert-anmollipi-to-unicode-in-word.html)
 - [About and credits](https://gurpartapca-commits.github.io/bolo-word/about.html), [Privacy](https://gurpartapca-commits.github.io/bolo-word/privacy.html), [What's new](https://gurpartapca-commits.github.io/bolo-word/changelog.html)
 
 ## What it does

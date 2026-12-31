@@ -16,6 +16,7 @@ const SITE_FILES = [
   'bridge.js', 'gurmukhi-rules.js', 'grammar.js', 'sw.js', 'mahan-kosh-words.js', 'punjabi-common-words.js', 'literary-words.js', 'classical-words.js', 'gender-words.js', 'legacy-fonts.js', 'manifest.xml', '.nojekyll',
   'site.css', 'about.html', 'privacy.html', 'changelog.html',
   'anmollipi-to-unicode.html', 'punjabi-spell-check.html', 'punjabi-grammar-check.html', 'punjabi-voice-typing-in-word.html',
+  'how-to-type-punjabi-by-voice.html', 'convert-anmollipi-to-unicode-in-word.html',
   'sitemap.xml', 'llms.txt', 'site.webmanifest', 'ard.json', 'agent-skill.md',
   'google63005edf68a463dc.html',   // Google Search Console ownership check: keep this file
 ];
